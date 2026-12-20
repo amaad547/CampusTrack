@@ -3,25 +3,25 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 
-    <!-- Dark theme surface & brand tokens -->
-    <color name="md_theme_primary">#9BC0FF</color>
-    <color name="md_theme_on_primary">#072957</color>
-    <color name="md_theme_primary_container">#173D73</color>
-    <color name="md_theme_on_primary_container">#DCE7FA</color>
+    <!-- Dark theme surface & fresh-green brand tokens -->
+    <color name="md_theme_primary">#74D680</color>
+    <color name="md_theme_on_primary">#073816</color>
+    <color name="md_theme_primary_container">#144F26</color>
+    <color name="md_theme_on_primary_container">#D9F2DC</color>
 
-    <color name="md_theme_secondary">#B8C5DA</color>
-    <color name="md_theme_on_secondary">#223043</color>
-    <color name="md_theme_secondary_container">#2C3646</color>
-    <color name="md_theme_on_secondary_container">#DCE4F0</color>
+    <color name="md_theme_secondary">#B1CBB6</color>
+    <color name="md_theme_on_secondary">#1E3524</color>
+    <color name="md_theme_secondary_container">#263D2C</color>
+    <color name="md_theme_on_secondary_container">#D6E8D9</color>
 
-    <color name="md_theme_background">#0E1218</color>
-    <color name="md_theme_on_background">#E6EAF2</color>
-    <color name="md_theme_surface">#161B24</color>
-    <color name="md_theme_on_surface">#E6EAF2</color>
-    <color name="md_theme_surface_variant">#1F2633</color>
-    <color name="md_theme_on_surface_variant">#9AA5B8</color>
-    <color name="md_theme_outline">#323C4E</color>
-    <color name="md_theme_outline_subtle">#232B3A</color>
+    <color name="md_theme_background">#0D130F</color>
+    <color name="md_theme_on_background">#E5EFE7</color>
+    <color name="md_theme_surface">#141C16</color>
+    <color name="md_theme_on_surface">#E5EFE7</color>
+    <color name="md_theme_surface_variant">#1D2820</color>
+    <color name="md_theme_on_surface_variant">#98AE9D</color>
+    <color name="md_theme_outline">#2E4033</color>
+    <color name="md_theme_outline_subtle">#202D24</color>
 
     <color name="md_theme_error">#FCA5A5</color>
     <color name="md_theme_on_error">#5C1010</color>
@@ -39,8 +39,9 @@
     <color name="status_danger_container">#3D1B1B</color>
 
     <!-- Chart & nav tokens -->
-    <color name="nav_surface">#141922</color>
-    <color name="nav_indicator">#1D3254</color>
-    <color name="chart_track">#252E3E</color>
-    <color name="chart_target_line">#64748B</color>
+    <color name="nav_surface">#121914</color>
+    <color name="nav_indicator">#194426</color>
+    <color name="chart_track">#223026</color>
+    <color name="chart_target_line">#5F7A66</color>
+    <color name="splash_background">#0D130F</color>
 </resources>

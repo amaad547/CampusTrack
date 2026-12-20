@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">CampusTrack</string>
+    <string name="splash_tagline">Smart campus &amp; attendance tracker</string>
     <string name="preview_badge">Preview</string>
     <string name="preview_notice">Showing sample preview data. Live local storage and geofencing will be connected in later phases.</string>
 
