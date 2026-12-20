@@ -9,8 +9,10 @@ import androidx.lifecycle.LiveData;
 import com.campustrack.app.data.local.entity.CampusLocationEntity;
 import com.campustrack.app.data.local.entity.CampusSessionEntity;
 import com.campustrack.app.data.local.entity.SubjectEntity;
+import com.campustrack.app.data.local.entity.UserProfileEntity;
 import com.campustrack.app.data.repository.CampusRepository;
 import com.campustrack.app.data.repository.SubjectRepository;
+import com.campustrack.app.data.repository.UserProfileRepository;
 
 import java.util.List;
 
@@ -22,14 +24,21 @@ public class DashboardViewModel extends AndroidViewModel {
     private final LiveData<CampusLocationEntity> activeLocation;
     private final LiveData<List<CampusSessionEntity>> allSessions;
     private final LiveData<List<SubjectEntity>> activeSubjects;
+    private final LiveData<UserProfileEntity> userProfile;
 
     public DashboardViewModel(@NonNull Application application) {
         super(application);
         CampusRepository campusRepository = new CampusRepository(application);
         SubjectRepository subjectRepository = new SubjectRepository(application);
+        UserProfileRepository profileRepository = new UserProfileRepository(application);
         this.activeLocation = campusRepository.observeActiveLocation();
         this.allSessions = campusRepository.observeAllSessions();
         this.activeSubjects = subjectRepository.observeActiveSubjects();
+        this.userProfile = profileRepository.observeProfile();
+    }
+
+    public LiveData<UserProfileEntity> getUserProfile() {
+        return userProfile;
     }
 
     public LiveData<CampusLocationEntity> getActiveLocation() {

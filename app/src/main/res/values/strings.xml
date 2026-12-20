@@ -289,4 +289,33 @@
     <string name="notif_auto_att_body_format">%1$s marked PRESENT at %2$s (campus geofence verified).</string>
     <string name="settings_notif_auto_att">Auto Attendance Alerts</string>
     <string name="settings_notif_auto_att_sub">Notify when a class is marked PRESENT automatically</string>
+
+    <!-- Onboarding, User Profile & Developer Credits -->
+    <string name="developer_credit_splash">Developed by Amaad Hussain</string>
+    <string name="developer_credit_about">Developer: Amaad Hussain</string>
+    <string name="about_short_description">Your personal campus and academic attendance companion.</string>
+    <string name="about_version_format">Version %1$s (%2$d)</string>
+
+    <string name="profile_setup_title">Welcome to CampusTrack</string>
+    <string name="profile_setup_subtitle">Let\'s set up your student profile.</string>
+    <string name="profile_edit_title">Edit Profile</string>
+    <string name="profile_edit_subtitle">Update your local student details.</string>
+    <string name="profile_required_legend">* Required fields</string>
+    <string name="profile_field_full_name">Full Name *</string>
+    <string name="profile_field_college">College Name *</string>
+    <string name="profile_field_course">Course / Branch *</string>
+    <string name="profile_field_semester">Current Semester *</string>
+    <string name="profile_field_student_id">Student ID / Roll Number (optional)</string>
+    <string name="profile_field_email">Email Address (optional)</string>
+    <string name="profile_save_continue">Save &amp; Continue</string>
+    <string name="profile_save_changes">Save Changes</string>
+    <string name="profile_error_required">This field is required.</string>
+    <string name="profile_error_email">Please enter a valid email address.</string>
+    <string name="profile_saved_message">Profile saved locally.</string>
+    <string name="profile_section_title">Student Profile</string>
+    <string name="profile_edit_button">Edit Profile</string>
+    <string name="profile_not_set">Profile not set up yet.</string>
+    <string name="profile_semester_format">Semester %1$s</string>
+    <string name="profile_id_format">ID: %1$s</string>
+    <string name="home_greeting_named">Good morning, %1$s</string>
 </resources>

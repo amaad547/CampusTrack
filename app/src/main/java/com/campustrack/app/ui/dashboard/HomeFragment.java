@@ -24,6 +24,7 @@ import com.campustrack.app.domain.model.SessionStatus;
 import com.campustrack.app.domain.usecase.AttendanceCalculator;
 import com.campustrack.app.domain.usecase.CampusSessionEngine;
 import com.campustrack.app.domain.usecase.CampusSessionEngine.DailySummary;
+import com.campustrack.app.domain.usecase.ProfileValidator;
 import com.campustrack.app.ui.campus.CampusSetupActivity;
 import com.campustrack.app.ui.common.SamplePreviewData;
 import com.campustrack.app.ui.common.SamplePreviewData.CampusSessionItem;
@@ -79,6 +80,17 @@ public class HomeFragment extends Fragment {
 
         viewModel.getAllSessions().observe(getViewLifecycleOwner(), this::renderSessions);
         viewModel.getActiveSubjects().observe(getViewLifecycleOwner(), this::renderAttendanceSummary);
+
+        viewModel.getUserProfile().observe(getViewLifecycleOwner(), profile -> {
+            if (profile != null) {
+                String firstName = ProfileValidator.extractFirstName(profile.fullName);
+                if (!firstName.isEmpty()) {
+                    binding.textGreeting.setText(getString(R.string.home_greeting_named, firstName));
+                    return;
+                }
+            }
+            binding.textGreeting.setText(R.string.home_greeting);
+        });
     }
 
     private void renderSessions(List<CampusSessionEntity> sessions) {

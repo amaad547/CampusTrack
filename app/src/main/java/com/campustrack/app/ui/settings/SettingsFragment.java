@@ -1,7 +1,9 @@
 package com.campustrack.app.ui.settings;
 
 import android.Manifest;
+import android.app.Activity;
 import android.content.Intent;
+import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
@@ -17,13 +19,16 @@ import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
 import com.campustrack.app.R;
+import com.campustrack.app.data.local.entity.UserProfileEntity;
 import com.campustrack.app.data.preferences.GeofencePreferences;
 import com.campustrack.app.data.preferences.NotificationPreferences;
 import com.campustrack.app.data.preferences.ThemePreferences;
 import com.campustrack.app.data.repository.CampusRepository;
 import com.campustrack.app.data.repository.SubjectRepository;
+import com.campustrack.app.data.repository.UserProfileRepository;
 import com.campustrack.app.databinding.FragmentSettingsBinding;
 import com.campustrack.app.ui.campus.CampusSetupActivity;
+import com.campustrack.app.ui.profile.ProfileSetupActivity;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 
@@ -35,6 +40,20 @@ import com.google.android.material.snackbar.Snackbar;
 public class SettingsFragment extends Fragment {
 
     private FragmentSettingsBinding binding;
+
+    private final ActivityResultLauncher<Intent> editProfileLauncher =
+            registerForActivityResult(
+                    new ActivityResultContracts.StartActivityForResult(),
+                    result -> {
+                        if (result.getResultCode() == Activity.RESULT_OK && binding != null) {
+                            Snackbar.make(
+                                    binding.getRoot(),
+                                    R.string.profile_saved_message,
+                                    Snackbar.LENGTH_SHORT
+                            ).show();
+                        }
+                    }
+            );
 
     private final ActivityResultLauncher<String> notificationPermissionLauncher =
             registerForActivityResult(
@@ -66,6 +85,16 @@ public class SettingsFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
 
         updateThemeLabel();
+        bindAboutVersion();
+
+        new UserProfileRepository(requireContext()).observeProfile()
+                .observe(getViewLifecycleOwner(), this::renderProfile);
+
+        binding.buttonEditProfile.setOnClickListener(v -> {
+            Intent intent = new Intent(requireContext(), ProfileSetupActivity.class);
+            intent.putExtra(ProfileSetupActivity.EXTRA_IS_EDIT_MODE, true);
+            editProfileLauncher.launch(intent);
+        });
 
         binding.rowTheme.setOnClickListener(v -> showThemeDialog());
         binding.rowCampusLocation.setOnClickListener(v ->
@@ -127,7 +156,60 @@ public class SettingsFragment extends Fragment {
 
         binding.rowClearHistory.setOnClickListener(v -> confirmClearHistory());
         binding.rowClearAttendance.setOnClickListener(v -> confirmClearAttendance());
-        binding.rowAbout.setOnClickListener(v -> showAboutDialog());
+    }
+
+    private void renderProfile(@Nullable UserProfileEntity profile) {
+        if (binding == null) {
+            return;
+        }
+        if (profile == null) {
+            binding.textProfileName.setText(R.string.profile_not_set);
+            binding.textProfileCollege.setVisibility(View.GONE);
+            binding.textProfileAcademic.setVisibility(View.GONE);
+            binding.textProfileOptional.setVisibility(View.GONE);
+            return;
+        }
+        binding.textProfileName.setText(profile.fullName);
+        binding.textProfileCollege.setText(profile.collegeName);
+        binding.textProfileCollege.setVisibility(View.VISIBLE);
+
+        String academic = profile.courseBranch + " · "
+                + getString(R.string.profile_semester_format, profile.currentSemester);
+        binding.textProfileAcademic.setText(academic);
+        binding.textProfileAcademic.setVisibility(View.VISIBLE);
+
+        StringBuilder opt = new StringBuilder();
+        if (profile.studentId != null && !profile.studentId.isEmpty()) {
+            opt.append(getString(R.string.profile_id_format, profile.studentId));
+        }
+        if (profile.email != null && !profile.email.isEmpty()) {
+            if (opt.length() > 0) {
+                opt.append(" · ");
+            }
+            opt.append(profile.email);
+        }
+        if (opt.length() > 0) {
+            binding.textProfileOptional.setText(opt.toString());
+            binding.textProfileOptional.setVisibility(View.VISIBLE);
+        } else {
+            binding.textProfileOptional.setVisibility(View.GONE);
+        }
+    }
+
+    private void bindAboutVersion() {
+        try {
+            PackageInfo info = requireContext().getPackageManager()
+                    .getPackageInfo(requireContext().getPackageName(), 0);
+            long versionCode = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
+                    ? info.getLongVersionCode()
+                    : info.versionCode;
+            String versionName = info.versionName != null ? info.versionName : "1.0";
+            binding.textAboutVersion.setText(
+                    getString(R.string.about_version_format, versionName, versionCode)
+            );
+        } catch (PackageManager.NameNotFoundException e) {
+            binding.textAboutVersion.setText(R.string.settings_about_sub);
+        }
     }
 
     private void requestNotificationPermissionIfNeeded() {

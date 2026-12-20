@@ -16,11 +16,13 @@ import com.campustrack.app.data.local.dao.CampusSessionDao;
 import com.campustrack.app.data.local.dao.SubjectAttendanceDao;
 import com.campustrack.app.data.local.dao.SubjectDao;
 import com.campustrack.app.data.local.dao.TimetableDao;
+import com.campustrack.app.data.local.dao.UserProfileDao;
 import com.campustrack.app.data.local.entity.CampusLocationEntity;
 import com.campustrack.app.data.local.entity.CampusSessionEntity;
 import com.campustrack.app.data.local.entity.SubjectAttendanceEntity;
 import com.campustrack.app.data.local.entity.SubjectEntity;
 import com.campustrack.app.data.local.entity.TimetableEntryEntity;
+import com.campustrack.app.data.local.entity.UserProfileEntity;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -38,9 +40,10 @@ import java.util.concurrent.Executors;
                 CampusSessionEntity.class,
                 SubjectEntity.class,
                 TimetableEntryEntity.class,
-                SubjectAttendanceEntity.class
+                SubjectAttendanceEntity.class,
+                UserProfileEntity.class
         },
-        version = 2,
+        version = 3,
         exportSchema = true
 )
 @TypeConverters({RoomTypeConverters.class})
@@ -64,8 +67,27 @@ public abstract class AppDatabase extends RoomDatabase {
         }
     };
 
+    public static final Migration MIGRATION_2_3 = new Migration(2, 3) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase db) {
+            db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `user_profile` ("
+                            + "`id` INTEGER NOT NULL, "
+                            + "`full_name` TEXT NOT NULL, "
+                            + "`college_name` TEXT NOT NULL, "
+                            + "`course_branch` TEXT NOT NULL, "
+                            + "`current_semester` TEXT NOT NULL, "
+                            + "`student_id` TEXT, "
+                            + "`email` TEXT, "
+                            + "`updated_at` INTEGER NOT NULL, "
+                            + "PRIMARY KEY(`id`))"
+            );
+        }
+    };
+
     private static final Migration[] ALL_MIGRATIONS = new Migration[]{
-            MIGRATION_1_2
+            MIGRATION_1_2,
+            MIGRATION_2_3
     };
 
     private static volatile AppDatabase instance;
@@ -82,6 +104,8 @@ public abstract class AppDatabase extends RoomDatabase {
     public abstract TimetableDao timetableDao();
 
     public abstract SubjectAttendanceDao subjectAttendanceDao();
+
+    public abstract UserProfileDao userProfileDao();
 
     public static AppDatabase getInstance(Context context) {
         if (instance == null) {

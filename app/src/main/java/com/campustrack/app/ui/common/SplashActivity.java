@@ -11,17 +11,28 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 
 import com.campustrack.app.MainActivity;
+import com.campustrack.app.data.local.AppDatabase;
+import com.campustrack.app.data.local.entity.UserProfileEntity;
 import com.campustrack.app.databinding.ActivitySplashBinding;
+import com.campustrack.app.ui.profile.ProfileSetupActivity;
 
 /**
- * Lightweight branded splash screen displaying the full CampusTrack logo.
+ * Lightweight branded splash screen displaying the full CampusTrack logo,
+ * subtle developer credit, and routing first-time users to Profile Setup.
  */
 public class SplashActivity extends AppCompatActivity {
 
-    private static final long SPLASH_DELAY_MILLIS = 900L;
+    private static final long SPLASH_DELAY_MILLIS = 950L;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
-    private final Runnable navigateRunnable = this::openMain;
+    private boolean hasProfile = false;
+    private boolean profileChecked = false;
+    private boolean delayElapsed = false;
+
+    private final Runnable timerRunnable = () -> {
+        delayElapsed = true;
+        navigateIfReady();
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -37,14 +48,28 @@ public class SplashActivity extends AppCompatActivity {
                 .setDuration(420L)
                 .start();
 
-        handler.postDelayed(navigateRunnable, SPLASH_DELAY_MILLIS);
+        AppDatabase.databaseWriteExecutor.execute(() -> {
+            UserProfileEntity profile = AppDatabase.getInstance(getApplicationContext())
+                    .userProfileDao()
+                    .getProfileSync();
+            runOnUiThread(() -> {
+                hasProfile = (profile != null);
+                profileChecked = true;
+                navigateIfReady();
+            });
+        });
+
+        handler.postDelayed(timerRunnable, SPLASH_DELAY_MILLIS);
     }
 
-    private void openMain() {
-        if (isFinishing() || isDestroyed()) {
+    private void navigateIfReady() {
+        if (!profileChecked || !delayElapsed || isFinishing() || isDestroyed()) {
             return;
         }
-        startActivity(new Intent(this, MainActivity.class));
+        Intent next = hasProfile
+                ? new Intent(this, MainActivity.class)
+                : new Intent(this, ProfileSetupActivity.class);
+        startActivity(next);
         overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
         finish();
     }
@@ -63,6 +88,6 @@ public class SplashActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        handler.removeCallbacks(navigateRunnable);
+        handler.removeCallbacks(timerRunnable);
     }
 }
