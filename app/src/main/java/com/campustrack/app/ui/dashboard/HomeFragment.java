@@ -1,0 +1,274 @@
+package com.campustrack.app.ui.dashboard;
+
+import android.content.Intent;
+import android.content.res.ColorStateList;
+import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
+import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
+import androidx.recyclerview.widget.LinearLayoutManager;
+
+import com.campustrack.app.MainActivity;
+import com.campustrack.app.R;
+import com.campustrack.app.data.local.entity.CampusSessionEntity;
+import com.campustrack.app.data.local.entity.SubjectEntity;
+import com.campustrack.app.data.preferences.GeofencePreferences;
+import com.campustrack.app.databinding.FragmentHomeBinding;
+import com.campustrack.app.domain.model.SessionStatus;
+import com.campustrack.app.domain.usecase.AttendanceCalculator;
+import com.campustrack.app.domain.usecase.CampusSessionEngine;
+import com.campustrack.app.domain.usecase.CampusSessionEngine.DailySummary;
+import com.campustrack.app.ui.campus.CampusSetupActivity;
+import com.campustrack.app.ui.common.SamplePreviewData;
+import com.campustrack.app.ui.common.SamplePreviewData.CampusSessionItem;
+
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
+import java.util.concurrent.TimeUnit;
+
+/**
+ * Home Dashboard displaying live Room campus session data and attendance totals.
+ * Never fabricates missing timestamps, durations, or attendance records.
+ */
+public class HomeFragment extends Fragment {
+
+    private FragmentHomeBinding binding;
+    private DashboardViewModel viewModel;
+
+    @Nullable
+    @Override
+    public View onCreateView(
+            @NonNull LayoutInflater inflater,
+            @Nullable ViewGroup container,
+            @Nullable Bundle savedInstanceState
+    ) {
+        binding = FragmentHomeBinding.inflate(inflater, container, false);
+        return binding.getRoot();
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+
+        viewModel = new ViewModelProvider(this).get(DashboardViewModel.class);
+        binding.recyclerRecentActivity.setLayoutManager(new LinearLayoutManager(requireContext()));
+
+        binding.cardActionAttendance.setOnClickListener(v -> navigateTo(R.id.nav_subjects));
+        binding.cardActionCampusSetup.setOnClickListener(v ->
+                startActivity(new Intent(requireContext(), CampusSetupActivity.class))
+        );
+        binding.textViewAllHistory.setOnClickListener(v -> navigateTo(R.id.nav_history));
+
+        viewModel.getActiveLocation().observe(getViewLifecycleOwner(), location -> {
+            if (location != null) {
+                binding.textCampusName.setText(location.name);
+            } else {
+                binding.textCampusName.setText(R.string.home_no_campus_configured);
+            }
+        });
+
+        viewModel.getAllSessions().observe(getViewLifecycleOwner(), this::renderSessions);
+        viewModel.getActiveSubjects().observe(getViewLifecycleOwner(), this::renderAttendanceSummary);
+    }
+
+    private void renderSessions(List<CampusSessionEntity> sessions) {
+        long now = System.currentTimeMillis();
+        Calendar cal = Calendar.getInstance();
+        cal.setTimeInMillis(now);
+        cal.set(Calendar.HOUR_OF_DAY, 0);
+        cal.set(Calendar.MINUTE, 0);
+        cal.set(Calendar.SECOND, 0);
+        cal.set(Calendar.MILLISECOND, 0);
+        long startOfDay = cal.getTimeInMillis();
+        long endOfDay = startOfDay + TimeUnit.DAYS.toMillis(1);
+
+        DailySummary summary = CampusSessionEngine.computeDailySummary(sessions, startOfDay, endOfDay, now);
+        SimpleDateFormat timeFmt = new SimpleDateFormat("hh:mm a", Locale.getDefault());
+        SimpleDateFormat dateFmt = new SimpleDateFormat("dd MMM", Locale.getDefault());
+        SimpleDateFormat dayFmt = new SimpleDateFormat("EEE", Locale.getDefault());
+
+        // Campus status pill
+        String prefStatus = GeofencePreferences.getCampusStatus(requireContext());
+        if (summary.hasActiveSession || GeofencePreferences.STATUS_INSIDE.equals(prefStatus)) {
+            setStatusPill(R.string.campus_status_inside, R.color.status_positive, R.color.status_positive_container);
+        } else if (GeofencePreferences.STATUS_OUTSIDE.equals(prefStatus)) {
+            setStatusPill(R.string.campus_status_outside, R.color.status_neutral, R.color.status_neutral_container);
+        } else {
+            setStatusPill(R.string.campus_status_unknown, R.color.status_neutral, R.color.status_neutral_container);
+        }
+
+        // Last entry & exit
+        binding.textHomeEntry.setText(
+                summary.lastEntryTimestamp != null
+                        ? timeFmt.format(new Date(summary.lastEntryTimestamp))
+                        : getString(R.string.home_time_dash)
+        );
+        if (summary.hasActiveSession) {
+            binding.textHomeExit.setText(R.string.status_active);
+            binding.textHomeExit.setTextColor(ContextCompat.getColor(requireContext(), R.color.status_positive));
+        } else {
+            binding.textHomeExit.setText(
+                    summary.lastExitTimestamp != null
+                            ? timeFmt.format(new Date(summary.lastExitTimestamp))
+                            : getString(R.string.home_time_dash)
+            );
+            binding.textHomeExit.setTextColor(ContextCompat.getColor(requireContext(), R.color.md_theme_on_surface));
+        }
+
+        // Today's duration
+        long displayDuration = summary.getTotalDisplayDurationMillis();
+        if (displayDuration > 0L) {
+            String formatted = formatDuration(displayDuration);
+            binding.textHomeDuration.setText(
+                    summary.hasActiveSession
+                            ? getString(R.string.home_duration_estimated_format, formatted)
+                            : formatted
+            );
+        } else {
+            binding.textHomeDuration.setText(R.string.home_time_dash);
+        }
+
+        // Visits today & current session status
+        if (summary.visitsToday == 1) {
+            binding.textHomeVisitsToday.setText(R.string.home_visit_today_singular);
+        } else {
+            binding.textHomeVisitsToday.setText(
+                    getString(R.string.home_visits_today_format, summary.visitsToday)
+            );
+        }
+        binding.textHomeSessionState.setText(getSessionStatusLabel(summary.currentSessionStatus));
+
+        // Recent activity list (max 3)
+        List<CampusSessionItem> recent = new ArrayList<>();
+        if (sessions != null) {
+            int limit = Math.min(3, sessions.size());
+            for (int i = 0; i < limit; i++) {
+                CampusSessionEntity entity = sessions.get(i);
+                Date entryDate = new Date(entity.entryTimestamp);
+                String exitLabel = entity.exitTimestamp != null
+                        ? timeFmt.format(new Date(entity.exitTimestamp))
+                        : getString(entity.sessionStatus == SessionStatus.ACTIVE
+                        ? R.string.status_active
+                        : R.string.campus_status_unknown);
+                String durationLabel = entity.durationMillis != null
+                        ? formatDuration(entity.durationMillis)
+                        : getString(R.string.campus_status_unknown);
+                recent.add(new CampusSessionItem(
+                        dateFmt.format(entryDate),
+                        dayFmt.format(entryDate),
+                        timeFmt.format(entryDate),
+                        exitLabel,
+                        durationLabel,
+                        mapStatus(entity.sessionStatus),
+                        entity.entryTimestamp >= now - TimeUnit.DAYS.toMillis(7)
+                ));
+            }
+        }
+
+        boolean empty = recent.isEmpty();
+        binding.recyclerRecentActivity.setVisibility(empty ? View.GONE : View.VISIBLE);
+        binding.textHomeEmptyActivity.setVisibility(empty ? View.VISIBLE : View.GONE);
+        binding.recyclerRecentActivity.setAdapter(new RecentActivityAdapter(recent));
+    }
+
+    private void renderAttendanceSummary(List<SubjectEntity> subjects) {
+        if (subjects == null || subjects.isEmpty()) {
+            binding.textHomeOverallAttendance.setText(R.string.home_time_dash);
+            binding.textHomeOverallTarget.setText(R.string.home_no_subjects_yet);
+            binding.textHomeOverallTarget.setTextColor(
+                    ContextCompat.getColor(requireContext(), R.color.md_theme_on_surface_variant)
+            );
+            return;
+        }
+
+        int totalPresent = 0;
+        int totalCounted = 0;
+        for (SubjectEntity s : subjects) {
+            totalPresent += s.attendedClasses;
+            totalCounted += s.totalClasses;
+        }
+        int totalAbsent = Math.max(0, totalCounted - totalPresent);
+
+        if (totalCounted == 0) {
+            binding.textHomeOverallAttendance.setText(R.string.home_time_dash);
+            binding.textHomeOverallTarget.setText(
+                    getString(R.string.home_subjects_count_format, subjects.size())
+            );
+            binding.textHomeOverallTarget.setTextColor(
+                    ContextCompat.getColor(requireContext(), R.color.md_theme_on_surface_variant)
+            );
+            return;
+        }
+
+        double pct = AttendanceCalculator.calculatePercentage(totalPresent, totalAbsent);
+        binding.textHomeOverallAttendance.setText(String.format(Locale.US, "%.1f%%", pct));
+        binding.textHomeOverallTarget.setText(R.string.home_overall_attendance_target);
+        binding.textHomeOverallTarget.setTextColor(
+                ContextCompat.getColor(
+                        requireContext(),
+                        pct >= 75.0 ? R.color.status_positive : R.color.status_warning
+                )
+        );
+    }
+
+    private void setStatusPill(int textRes, int fgRes, int bgRes) {
+        int fg = ContextCompat.getColor(requireContext(), fgRes);
+        int bg = ContextCompat.getColor(requireContext(), bgRes);
+        binding.textCampusStatus.setText(textRes);
+        binding.textCampusStatus.setTextColor(fg);
+        binding.viewStatusDot.setBackgroundTintList(ColorStateList.valueOf(fg));
+        binding.layoutStatusPill.setBackgroundTintList(ColorStateList.valueOf(bg));
+    }
+
+    private int getSessionStatusLabel(@Nullable SessionStatus status) {
+        if (status == SessionStatus.ACTIVE) {
+            return R.string.status_active;
+        } else if (status == SessionStatus.COMPLETED) {
+            return R.string.status_completed;
+        } else if (status == SessionStatus.INCOMPLETE) {
+            return R.string.status_incomplete;
+        } else if (status == SessionStatus.NEEDS_REVIEW) {
+            return R.string.status_needs_review;
+        }
+        return R.string.campus_status_unknown;
+    }
+
+    private SamplePreviewData.SessionStatus mapStatus(SessionStatus s) {
+        if (s == SessionStatus.ACTIVE) {
+            return SamplePreviewData.SessionStatus.ACTIVE;
+        } else if (s == SessionStatus.INCOMPLETE) {
+            return SamplePreviewData.SessionStatus.INCOMPLETE;
+        } else if (s == SessionStatus.NEEDS_REVIEW) {
+            return SamplePreviewData.SessionStatus.NEEDS_REVIEW;
+        }
+        return SamplePreviewData.SessionStatus.COMPLETED;
+    }
+
+    private String formatDuration(long millis) {
+        long hours = TimeUnit.MILLISECONDS.toHours(millis);
+        long minutes = TimeUnit.MILLISECONDS.toMinutes(millis) % 60;
+        return String.format(Locale.US, "%dh %02dm", hours, minutes);
+    }
+
+    private void navigateTo(int tabId) {
+        if (getActivity() instanceof MainActivity) {
+            ((MainActivity) getActivity()).navigateToTab(tabId);
+        }
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
+    }
+}

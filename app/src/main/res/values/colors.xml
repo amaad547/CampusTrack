@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+
+    <!-- Light theme surface & brand tokens -->
+    <color name="md_theme_primary">#2B5EA7</color>
+    <color name="md_theme_on_primary">#FFFFFF</color>
+    <color name="md_theme_primary_container">#DCE7FA</color>
+    <color name="md_theme_on_primary_container">#0A254E</color>
+
+    <color name="md_theme_secondary">#526074</color>
+    <color name="md_theme_on_secondary">#FFFFFF</color>
+    <color name="md_theme_secondary_container">#E2E8F2</color>
+    <color name="md_theme_on_secondary_container">#172233</color>
+
+    <color name="md_theme_background">#F4F6FA</color>
+    <color name="md_theme_on_background">#141820</color>
+    <color name="md_theme_surface">#FFFFFF</color>
+    <color name="md_theme_on_surface">#141820</color>
+    <color name="md_theme_surface_variant">#EAEEF5</color>
+    <color name="md_theme_on_surface_variant">#556070</color>
+    <color name="md_theme_outline">#CBD2DE</color>
+    <color name="md_theme_outline_subtle">#E4E8F0</color>
+
+    <color name="md_theme_error">#B91C1C</color>
+    <color name="md_theme_on_error">#FFFFFF</color>
+    <color name="md_theme_error_container">#FEE2E2</color>
+    <color name="md_theme_on_error_container">#7F1D1D</color>
+
+    <!-- Semantic status tokens -->
+    <color name="status_positive">#15803D</color>
+    <color name="status_positive_container">#DCFCE7</color>
+    <color name="status_warning">#B45309</color>
+    <color name="status_warning_container">#FEF3C7</color>
+    <color name="status_neutral">#475569</color>
+    <color name="status_neutral_container">#E2E8F0</color>
+    <color name="status_danger">#B91C1C</color>
+    <color name="status_danger_container">#FEE2E2</color>
+
+    <!-- Chart & nav tokens -->
+    <color name="nav_surface">#FFFFFF</color>
+    <color name="nav_indicator">#DCE7FA</color>
+    <color name="chart_track">#E6EBF4</color>
+    <color name="chart_target_line">#94A3B8</color>
+</resources>

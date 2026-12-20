@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Widget.CampusTrack.Card" parent="Widget.Material3.CardView.Elevated">
+        <item name="cardBackgroundColor">@color/md_theme_surface</item>
+        <item name="cardCornerRadius">@dimen/radius_lg</item>
+        <item name="cardElevation">@dimen/card_elevation</item>
+        <item name="strokeColor">@color/md_theme_outline_subtle</item>
+        <item name="strokeWidth">@dimen/card_stroke_width</item>
+        <item name="cardUseCompatPadding">false</item>
+    </style>
+
+    <style name="Widget.CampusTrack.HeroCard" parent="Widget.CampusTrack.Card">
+        <item name="cardCornerRadius">@dimen/radius_xl</item>
+        <item name="cardElevation">2dp</item>
+    </style>
+
+    <style name="Widget.CampusTrack.FilterChip" parent="Widget.Material3.Chip.Filter">
+        <item name="chipCornerRadius">@dimen/radius_pill</item>
+        <item name="chipBackgroundColor">@color/md_theme_surface</item>
+        <item name="chipStrokeColor">@color/md_theme_outline_subtle</item>
+        <item name="chipStrokeWidth">@dimen/card_stroke_width</item>
+        <item name="checkedIconVisible">false</item>
+    </style>
+
+    <style name="Widget.CampusTrack.BottomNavIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">@color/nav_indicator</item>
+    </style>
+
+    <style name="TextAppearance.CampusTrack.ScreenTitle" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="android:textSize">@dimen/text_headline</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/md_theme_on_background</item>
+    </style>
+
+    <style name="TextAppearance.CampusTrack.SectionTitle" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:textSize">@dimen/text_title_sm</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/md_theme_on_background</item>
+    </style>
+
+    <style name="TextAppearance.CampusTrack.CardTitle" parent="TextAppearance.Material3.TitleSmall">
+        <item name="android:textSize">@dimen/text_body_lg</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/md_theme_on_surface</item>
+    </style>
+
+    <style name="TextAppearance.CampusTrack.Caption" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:textSize">@dimen/text_caption</item>
+        <item name="android:textColor">@color/md_theme_on_surface_variant</item>
+    </style>
+
+    <style name="TextAppearance.CampusTrack.Metric" parent="TextAppearance.Material3.HeadlineLarge">
+        <item name="android:textSize">@dimen/text_metric_lg</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/md_theme_on_surface</item>
+    </style>
+</resources>

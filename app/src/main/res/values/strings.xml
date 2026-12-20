@@ -1,0 +1,291 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CampusTrack</string>
+    <string name="preview_badge">Preview</string>
+    <string name="preview_notice">Showing sample preview data. Live local storage and geofencing will be connected in later phases.</string>
+
+    <!-- Bottom navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_history">History</string>
+    <string name="nav_subjects">Subjects</string>
+    <string name="nav_analytics">Analytics</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Home dashboard -->
+    <string name="home_greeting">Good morning</string>
+    <string name="home_subtitle">Here is your campus &amp; attendance snapshot</string>
+    <string name="campus_status_label">Campus Status</string>
+    <string name="campus_status_inside">On Campus</string>
+    <string name="campus_status_outside">Off Campus</string>
+    <string name="campus_status_unknown">Unknown</string>
+    <string name="campus_status_disclaimer">Geofence presence is an estimate and does not mark subject attendance.</string>
+    <string name="home_entry_label">Entry</string>
+    <string name="home_exit_label">Exit</string>
+    <string name="home_duration_label">Today\'s Duration</string>
+    <string name="home_sample_entry">08:42 AM</string>
+    <string name="home_sample_exit">Active</string>
+    <string name="home_sample_duration">3h 25m</string>
+    <string name="home_sample_campus_name">Main Engineering Campus</string>
+    <string name="home_attendance_today_title">Today\'s Classes</string>
+    <string name="home_attendance_today_value">3 of 4 marked</string>
+    <string name="home_attendance_today_detail">2 Present · 1 Absent · 1 Pending</string>
+    <string name="home_overall_attendance_title">Overall Attendance</string>
+    <string name="home_overall_attendance_value">82.4%</string>
+    <string name="home_overall_attendance_target">Target: 75%</string>
+    <string name="home_quick_actions">Quick Actions</string>
+    <string name="action_mark_attendance">Mark Attendance</string>
+    <string name="action_mark_attendance_sub">Update subject logs</string>
+    <string name="action_campus_setup">Campus Setup</string>
+    <string name="action_campus_setup_sub">Configure geofence</string>
+    <string name="home_recent_activity">Recent Campus Activity</string>
+    <string name="home_view_all">View all</string>
+
+    <!-- History screen -->
+    <string name="history_title">History</string>
+    <string name="history_subtitle">Campus entry and exit sessions</string>
+    <string name="filter_all">All</string>
+    <string name="filter_this_week">This Week</string>
+    <string name="filter_review">Needs Review</string>
+    <string name="history_entry_prefix">In:</string>
+    <string name="history_exit_prefix">Out:</string>
+    <string name="history_duration_prefix">Duration:</string>
+    <string name="history_empty_title">No sessions match this filter</string>
+    <string name="history_empty_body">Adjust the date filter or check back once campus tracking is enabled.</string>
+    <string name="status_active">Active</string>
+    <string name="status_completed">Completed</string>
+    <string name="status_incomplete">Incomplete</string>
+    <string name="status_needs_review">Needs Review</string>
+
+    <!-- Subjects screen -->
+    <string name="subjects_title">Subjects</string>
+    <string name="subjects_subtitle">Manually verified subject attendance</string>
+    <string name="subjects_add">Add Subject</string>
+    <string name="subjects_attended_format">%1$d / %2$d classes</string>
+    <string name="subjects_cancelled_format">%1$d cancelled</string>
+    <string name="subjects_on_track">On track</string>
+    <string name="subjects_below_target">Below 75%</string>
+    <string name="subjects_add_dialog_title">Add Subject (Preview)</string>
+    <string name="subjects_add_dialog_message">Subject creation and local persistence will be connected to Room in Phase 2.</string>
+    <string name="subjects_empty_title">No subjects yet</string>
+    <string name="subjects_empty_body">Tap Add Subject to start tracking your subject-wise attendance.</string>
+
+    <!-- Analytics screen -->
+    <string name="analytics_title">Analytics</string>
+    <string name="analytics_subtitle">Attendance overview and monthly trends</string>
+    <string name="analytics_overall_label">Overall Attendance</string>
+    <string name="analytics_overall_value">82.4%</string>
+    <string name="analytics_overall_summary">42 Present · 9 Absent · 3 Cancelled</string>
+    <string name="analytics_target_badge">75% Target</string>
+    <string name="analytics_present_label">Present</string>
+    <string name="analytics_absent_label">Absent</string>
+    <string name="analytics_cancelled_label">Cancelled</string>
+    <string name="analytics_sample_present">42</string>
+    <string name="analytics_sample_absent">9</string>
+    <string name="analytics_sample_cancelled">3</string>
+    <string name="analytics_monthly_title">Monthly Trend</string>
+    <string name="analytics_monthly_subtitle">Percentage of counted classes attended</string>
+    <string name="analytics_subject_breakdown">Subject-wise Breakdown</string>
+    <string name="analytics_needed_format">Need %1$d more to reach 75%%</string>
+    <string name="analytics_safe_margin">Meeting 75% target</string>
+
+    <!-- Settings screen -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_subtitle">Preferences, privacy, and app info</string>
+    <string name="settings_section_appearance">Appearance</string>
+    <string name="settings_theme_title">Theme</string>
+    <string name="settings_theme_system">Follow System</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_section_campus">Campus Tracking</string>
+    <string name="settings_campus_location">Campus Location</string>
+    <string name="settings_campus_location_sub">Not configured yet (Phase 3)</string>
+    <string name="settings_geofence_radius">Geofence Radius</string>
+    <string name="settings_geofence_radius_sub">Placeholder · Default 150 m (Phase 3)</string>
+    <string name="settings_section_notifications">Notifications</string>
+    <string name="settings_notif_entry_exit">Entry &amp; Exit Alerts</string>
+    <string name="settings_notif_entry_exit_sub">Notify when a campus transition is detected</string>
+    <string name="settings_notif_review">Session Review Alerts</string>
+    <string name="settings_notif_review_sub">Remind when an exit event is missing</string>
+    <string name="settings_section_data">Data Management</string>
+    <string name="settings_delete_history">Clear Campus History</string>
+    <string name="settings_delete_history_sub">Delete locally stored campus sessions</string>
+    <string name="settings_delete_attendance">Clear Attendance Records</string>
+    <string name="settings_delete_attendance_sub">Delete subjects and attendance entries</string>
+    <string name="settings_section_about">About</string>
+    <string name="settings_about_title">About CampusTrack</string>
+    <string name="settings_about_sub">Version 1.0 · Offline-first personal tracker</string>
+    <string name="settings_about_message">CampusTrack helps you record estimated campus sessions and maintain manually verified subject-wise attendance.\n\nAll records stay on your device. Campus presence never automatically marks classroom attendance.</string>
+    <string name="settings_placeholder_message">This setting will be connected in a later development phase.</string>
+    <string name="settings_privacy_note">Location data stays local on this device. Cloud backup is currently disabled.</string>
+
+    <!-- Common -->
+    <string name="common_ok">OK</string>
+    <string name="common_save">Save</string>
+    <string name="common_cancel">Cancel</string>
+    <string name="common_close">Close</string>
+    <string name="dialog_subject_name_hint">Subject name</string>
+    <string name="dialog_subject_code_hint">Subject code (optional)</string>
+    <string name="error_subject_name_required">Please enter a subject name.</string>
+    <string name="subjects_saved_message">Subject saved locally.</string>
+    <string name="content_desc_icon">Section icon</string>
+    <string name="content_desc_chevron">Open</string>
+
+    <!-- Campus Setup (Phase 3) -->
+    <string name="campus_setup_title">Campus Setup</string>
+    <string name="campus_setup_subtitle">Configure your campus boundary for best-effort arrival and departure detection.</string>
+    <string name="campus_setup_tracking_title">Enable Campus Tracking</string>
+    <string name="campus_setup_tracking_sub">Uses battery-conscious geofencing, not continuous GPS</string>
+    <string name="campus_setup_status_title">Tracking Status</string>
+    <string name="campus_setup_status_active">Geofence active</string>
+    <string name="campus_setup_status_disabled">Tracking disabled</string>
+    <string name="campus_setup_status_no_permission">Location permission missing</string>
+    <string name="campus_setup_status_bg_needed">Background location recommended for reliable alerts</string>
+    <string name="campus_setup_status_location_off">Device location services are turned off</string>
+    <string name="campus_setup_name_hint">Campus name</string>
+    <string name="campus_setup_lat_hint">Latitude (-90 to 90)</string>
+    <string name="campus_setup_lng_hint">Longitude (-180 to 180)</string>
+    <string name="campus_setup_radius_label">Geofence Radius</string>
+    <string name="campus_setup_radius_format">%1$d m</string>
+    <string name="campus_setup_use_current">Use Current Location</string>
+    <string name="campus_setup_save_register">Save &amp; Enable Geofence</string>
+    <string name="campus_setup_grant_background">Allow Background Location</string>
+    <string name="campus_setup_open_settings">Open App Settings</string>
+    <string name="campus_setup_replace_title">Replace Campus Location?</string>
+    <string name="campus_setup_replace_message">Updating your campus coordinates will re-register the active geofence. Existing session history will be kept.</string>
+    <string name="campus_setup_replace_confirm">Replace</string>
+    <string name="campus_setup_perm_fg_title">Precise Location Needed</string>
+    <string name="campus_setup_perm_fg_message">CampusTrack needs precise location permission to locate your campus and detect geofence entry and exit events. Coordinates stay strictly on this device.</string>
+    <string name="campus_setup_perm_bg_title">Background Location Needed</string>
+    <string name="campus_setup_perm_bg_message">To detect when you arrive at or leave campus while the app is closed, Android requires \"Allow all the time\" location permission. CampusTrack does not collect a continuous location trail or upload coordinates.</string>
+    <string name="campus_setup_perm_continue">Continue</string>
+    <string name="campus_setup_error_name">Please enter a campus name.</string>
+    <string name="campus_setup_error_coords">Enter valid numeric latitude and longitude values.</string>
+    <string name="campus_setup_saved_registered">Campus saved and geofence registered.</string>
+    <string name="campus_setup_saved_only">Campus location saved locally. Grant permission to enable tracking.</string>
+    <string name="campus_setup_tracking_off">Campus geofence tracking disabled.</string>
+    <string name="campus_setup_locating">Fetching current location…</string>
+    <string name="campus_setup_accuracy_format">Location updated (±%1$d m accuracy)</string>
+    <string name="campus_setup_coords_placeholder">No coordinates configured yet</string>
+    <string name="campus_setup_preview_note">Geofence transitions can be delayed or missed due to GPS drift and battery optimization.</string>
+    <string name="content_desc_back">Navigate back</string>
+
+    <!-- Notifications & Session Management (Phase 4) -->
+    <string name="notif_channel_name">Campus Sessions</string>
+    <string name="notif_channel_desc">Alerts for campus entry, exit, and sessions needing review.</string>
+    <string name="notif_entry_title">Campus entry recorded</string>
+    <string name="notif_entry_body">A new estimated campus session is now active.</string>
+    <string name="notif_exit_title">Campus exit recorded</string>
+    <string name="notif_exit_body">Your campus session has been closed.</string>
+    <string name="notif_review_title">Session needs review</string>
+    <string name="notif_review_body">A campus event could not be matched. Tap to review in History.</string>
+
+    <string name="home_no_campus_configured">No campus configured</string>
+    <string name="home_visits_today_format">%1$d visits today</string>
+    <string name="home_visit_today_singular">1 visit today</string>
+    <string name="home_no_recent_activity">No campus sessions recorded yet.</string>
+    <string name="home_duration_estimated_format">%1$s (est.)</string>
+    <string name="home_time_dash">—</string>
+    <string name="home_subjects_count_format">%1$d subjects tracked</string>
+    <string name="home_no_subjects_yet">No subjects added yet</string>
+    <string name="home_data_live_notice">All campus sessions and attendance totals are stored locally on your device.</string>
+
+    <string name="session_edit_title">Inspect &amp; Edit Session</string>
+    <string name="session_edit_sources_format">Entry source: %1$s · Exit source: %2$s</string>
+    <string name="session_edit_manual_badge">Manually edited</string>
+    <string name="session_edit_entry_btn">Set Entry Time</string>
+    <string name="session_edit_exit_btn">Set Exit Time</string>
+    <string name="session_edit_clear_exit">Clear Exit</string>
+    <string name="session_edit_status_label">Session Status</string>
+    <string name="session_edit_delete">Delete</string>
+    <string name="session_edit_delete_title">Delete Session?</string>
+    <string name="session_edit_delete_message">This removes the campus session from local history.</string>
+    <string name="session_edit_saved">Session updated.</string>
+    <string name="session_edit_deleted">Session deleted.</string>
+    <string name="session_edit_invalid_order">Exit time cannot be earlier than entry time.</string>
+    <string name="history_tap_hint">Tap any session to inspect or correct times manually.</string>
+
+    <!-- Subject Attendance & Timetable (Phase 5) -->
+    <string name="subject_detail_actual_label">Actual Attendance</string>
+    <string name="subject_detail_projection_label">Projection (75% Target)</string>
+    <string name="subject_detail_total_label">Total</string>
+    <string name="subject_detail_can_miss_format">You can miss up to %1$d class(es) while staying at or above 75%%.</string>
+    <string name="subject_detail_can_miss_zero">Attend the next class to stay at or above 75%%.</string>
+    <string name="subject_detail_need_format">Attend the next %1$d consecutive class(es) to reach 75%%.</string>
+    <string name="subject_detail_no_classes">No classes recorded yet. Record attendance manually below.</string>
+    <string name="subject_detail_record_btn">Record Attendance</string>
+    <string name="subject_detail_edit">Edit Subject</string>
+    <string name="subject_detail_delete">Delete Subject</string>
+    <string name="subject_detail_delete_title">Delete Subject?</string>
+    <string name="subject_detail_delete_message">This deletes the subject along with its attendance records and timetable entries.</string>
+    <string name="subject_detail_schedule_title">Weekly Timetable</string>
+    <string name="subject_detail_add_period">Add Class</string>
+    <string name="subject_detail_schedule_empty">No scheduled periods yet.</string>
+    <string name="subject_detail_history_title">Attendance History</string>
+    <string name="subject_detail_history_empty">No attendance records yet. Tap Record Attendance to add one.</string>
+    <string name="attendance_status_present">Present</string>
+    <string name="attendance_status_absent">Absent</string>
+    <string name="attendance_status_cancelled">Cancelled</string>
+    <string name="attendance_date_btn">Pick Date</string>
+    <string name="attendance_notes_hint">Notes (optional)</string>
+    <string name="attendance_slot_hint">Period # (0 = default)</string>
+    <string name="attendance_edit_title">Edit Attendance Record</string>
+    <string name="attendance_saved">Attendance saved.</string>
+    <string name="attendance_updated">Attendance updated.</string>
+    <string name="attendance_deleted">Attendance record deleted.</string>
+    <string name="timetable_add_title">Add Class Period</string>
+    <string name="timetable_start_btn">Start Time</string>
+    <string name="timetable_end_btn">End Time</string>
+    <string name="timetable_label_hint">Room / period label (optional)</string>
+    <string name="timetable_saved">Class period added.</string>
+    <string name="timetable_today_title">Today\'s Timetable</string>
+    <string name="timetable_today_empty">No classes scheduled today.</string>
+    <string name="timetable_no_auto_note">Timetable entries are for reference only and never auto-mark attendance.</string>
+
+    <!-- Analytics & Expanded Notifications (Phase 6) -->
+    <string name="analytics_highlights_title">Subject Highlights</string>
+    <string name="analytics_highest_label">Highest</string>
+    <string name="analytics_lowest_label">Lowest</string>
+    <string name="analytics_below_target_label">Below 75%</string>
+    <string name="analytics_monthly_campus_title">This Month on Campus</string>
+    <string name="analytics_monthly_visits_label">Visits</string>
+    <string name="analytics_monthly_avg_label">Avg. Duration</string>
+    <string name="analytics_monthly_campus_note">Average excludes incomplete and unknown sessions.</string>
+    <string name="analytics_trend_empty">Record subject attendance across classes to see monthly trends.</string>
+    <string name="analytics_subjects_empty">No subjects tracked yet.</string>
+    <string name="analytics_live_notice">All analytics are calculated from your local Room database.</string>
+    <string name="settings_notif_low_att">Low Attendance Alerts</string>
+    <string name="settings_notif_low_att_sub">Warn when a subject drops below 75% (max once daily)</string>
+    <string name="settings_notif_reminders">Attendance Reminders</string>
+    <string name="settings_notif_reminders_sub">Optional reminders to log classes manually</string>
+    <string name="settings_notif_permission_needed">Notification permission is required to show alerts.</string>
+    <string name="notif_low_att_title">Attendance below 75%</string>
+    <string name="notif_low_att_body_format">%1$s is currently at %2$.1f%%. Check Subject Details for classes needed.</string>
+
+    <!-- Data Management Confirmation (Phase 7) -->
+    <string name="settings_clear_history_title">Clear Campus History?</string>
+    <string name="settings_clear_history_message">This permanently deletes all recorded campus sessions from this device. Subject attendance will not be affected.</string>
+    <string name="settings_clear_history_done">Campus history cleared.</string>
+    <string name="settings_clear_attendance_title">Clear Attendance Records?</string>
+    <string name="settings_clear_attendance_message">This permanently deletes all subjects, timetable entries, and attendance records from this device.</string>
+    <string name="settings_clear_attendance_done">Subjects and attendance records cleared.</string>
+    <string name="settings_clear_confirm">Clear</string>
+
+    <!-- Smart Automatic Attendance (Phase 8) -->
+    <string name="subject_auto_attendance_toggle">Enable Automatic Attendance</string>
+    <string name="subject_auto_attendance_note">Marks PRESENT when inside the campus geofence during scheduled class time. Verifies campus presence, not classroom presence.</string>
+    <string name="subject_auto_badge">Auto</string>
+    <string name="subject_manual_badge">Manual</string>
+    <string name="attendance_badge_auto_present">AUTO PRESENT</string>
+    <string name="attendance_badge_manual_present">MANUAL PRESENT</string>
+    <string name="attendance_badge_manual_correction">MANUAL CORRECTION</string>
+    <string name="attendance_correction_reason_hint">Correction reason (optional)</string>
+    <string name="attendance_confirm_change_title">Confirm Attendance Change</string>
+    <string name="attendance_confirm_change_message">Your manual correction takes priority and will never be overwritten by automatic checks.</string>
+    <string name="attendance_confirm_change_btn">Update</string>
+    <string name="timetable_invalid_range">End time must be after start time.</string>
+    <string name="timetable_overlap_warning">Added (note: overlaps another class on this day).</string>
+    <string name="notif_auto_att_title">Attendance marked automatically</string>
+    <string name="notif_auto_att_body_format">%1$s marked PRESENT at %2$s (campus geofence verified).</string>
+    <string name="settings_notif_auto_att">Auto Attendance Alerts</string>
+    <string name="settings_notif_auto_att_sub">Notify when a class is marked PRESENT automatically</string>
+</resources>
