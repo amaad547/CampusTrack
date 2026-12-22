@@ -1,6 +1,7 @@
 package com.campustrack.app.ui.history;
 
 import android.app.TimePickerDialog;
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -19,6 +20,7 @@ import com.campustrack.app.databinding.DialogEditSessionBinding;
 import com.campustrack.app.databinding.FragmentHistoryBinding;
 import com.campustrack.app.domain.model.ReviewStatus;
 import com.campustrack.app.domain.model.SessionStatus;
+import com.campustrack.app.ui.calendar.AttendanceCalendarActivity;
 import com.campustrack.app.ui.common.SamplePreviewData.CampusSessionItem;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
@@ -72,6 +74,10 @@ public class HistoryFragment extends Fragment {
 
         binding.recyclerHistory.setLayoutManager(new LinearLayoutManager(requireContext()));
         binding.recyclerHistory.setAdapter(adapter);
+
+        binding.buttonOpenCalendar.setOnClickListener(v ->
+                startActivity(new Intent(requireContext(), AttendanceCalendarActivity.class))
+        );
 
         viewModel.getAllSessions().observe(getViewLifecycleOwner(), sessions -> {
             allSessions = sessions != null ? sessions : new ArrayList<>();

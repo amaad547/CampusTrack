@@ -9,11 +9,13 @@ import androidx.lifecycle.LiveData;
 import com.campustrack.app.data.local.entity.CampusLocationEntity;
 import com.campustrack.app.data.local.entity.CampusSessionEntity;
 import com.campustrack.app.data.local.entity.SubjectEntity;
+import com.campustrack.app.data.local.entity.TimetableEntryEntity;
 import com.campustrack.app.data.local.entity.UserProfileEntity;
 import com.campustrack.app.data.repository.CampusRepository;
 import com.campustrack.app.data.repository.SubjectRepository;
 import com.campustrack.app.data.repository.UserProfileRepository;
 
+import java.util.Calendar;
 import java.util.List;
 
 /**
@@ -25,6 +27,7 @@ public class DashboardViewModel extends AndroidViewModel {
     private final LiveData<List<CampusSessionEntity>> allSessions;
     private final LiveData<List<SubjectEntity>> activeSubjects;
     private final LiveData<UserProfileEntity> userProfile;
+    private final LiveData<List<TimetableEntryEntity>> todayTimetable;
 
     public DashboardViewModel(@NonNull Application application) {
         super(application);
@@ -35,6 +38,13 @@ public class DashboardViewModel extends AndroidViewModel {
         this.allSessions = campusRepository.observeAllSessions();
         this.activeSubjects = subjectRepository.observeActiveSubjects();
         this.userProfile = profileRepository.observeProfile();
+        int calDay = Calendar.getInstance().get(Calendar.DAY_OF_WEEK);
+        int isoDay = calDay == Calendar.SUNDAY ? 7 : (calDay - 1);
+        this.todayTimetable = subjectRepository.observeTimetableForDay(isoDay);
+    }
+
+    public LiveData<List<TimetableEntryEntity>> getTodayTimetable() {
+        return todayTimetable;
     }
 
     public LiveData<UserProfileEntity> getUserProfile() {

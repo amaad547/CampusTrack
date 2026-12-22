@@ -38,6 +38,9 @@ public interface SubjectDao {
     @Query("SELECT * FROM subjects ORDER BY name ASC")
     LiveData<List<SubjectEntity>> observeAllSubjects();
 
+    @Query("SELECT * FROM subjects ORDER BY id ASC")
+    List<SubjectEntity> getAllSubjectsSync();
+
     @Query("UPDATE subjects SET total_classes = :total, attended_classes = :attended, updated_at = :updatedAt WHERE id = :subjectId")
     void updateCounts(long subjectId, int total, int attended, long updatedAt);
 

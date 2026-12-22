@@ -30,6 +30,9 @@ public interface CampusSessionDao {
     @Query("SELECT * FROM campus_sessions ORDER BY entry_timestamp DESC")
     LiveData<List<CampusSessionEntity>> observeAllSessions();
 
+    @Query("SELECT * FROM campus_sessions ORDER BY id ASC")
+    List<CampusSessionEntity> getAllSessionsSync();
+
     @Query("SELECT * FROM campus_sessions ORDER BY entry_timestamp DESC LIMIT :limit")
     LiveData<List<CampusSessionEntity>> observeRecentSessions(int limit);
 

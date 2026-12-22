@@ -16,6 +16,7 @@ import com.campustrack.app.data.local.entity.SubjectEntity;
 import com.campustrack.app.data.local.entity.TimetableEntryEntity;
 import com.campustrack.app.domain.model.AttendanceStatus;
 import com.campustrack.app.domain.model.EventSource;
+import com.campustrack.app.domain.usecase.SmartTimetableEngine;
 
 import java.util.List;
 
@@ -73,8 +74,16 @@ public class SubjectRepository {
         return attendanceDao.observeTotalByStatus(status);
     }
 
+    public interface ScheduleSaveCallback {
+        void onComplete(int savedCount, int skippedDuplicates, boolean hasOverlap, @Nullable String error);
+    }
+
     public LiveData<List<TimetableEntryEntity>> observeTimetableForDay(int dayOfWeek) {
         return timetableDao.observeEntriesForDay(dayOfWeek);
+    }
+
+    public LiveData<List<TimetableEntryEntity>> observeAllTimetableEntries() {
+        return timetableDao.observeAllEntries();
     }
 
     public void addSubject(@NonNull String name, @Nullable String code, @Nullable ResultCallback callback) {
@@ -260,6 +269,86 @@ public class SubjectRepository {
 
     public void deleteTimetableEntry(@NonNull TimetableEntryEntity entry) {
         AppDatabase.databaseWriteExecutor.execute(() -> timetableDao.delete(entry));
+    }
+
+    public void addTimetableEntriesForDays(
+            long subjectId,
+            @NonNull List<Integer> daysOfWeek,
+            @NonNull String startTime,
+            @NonNull String endTime,
+            @Nullable String roomLabel,
+            @Nullable ScheduleSaveCallback callback
+    ) {
+        AppDatabase.databaseWriteExecutor.execute(() -> {
+            try {
+                int[] counts = new int[]{0, 0}; // [saved, skippedDuplicates]
+                boolean[] overlap = new boolean[]{false};
+                String cleanLabel = (roomLabel == null || roomLabel.trim().isEmpty()) ? null : roomLabel.trim();
+                long now = System.currentTimeMillis();
+
+                database.runInTransaction(() -> {
+                    for (int day : daysOfWeek) {
+                        List<TimetableEntryEntity> existing = timetableDao.getEntriesForDaySync(day);
+                        if (SmartTimetableEngine.isDuplicateEntry(subjectId, day, startTime, endTime, existing, -1L)) {
+                            counts[1]++;
+                            continue;
+                        }
+                        if (SmartTimetableEngine.hasAnyOverlap(day, startTime, endTime, existing, -1L)) {
+                            overlap[0] = true;
+                        }
+                        timetableDao.insert(new TimetableEntryEntity(
+                                subjectId, day, startTime, endTime, cleanLabel, now, now
+                        ));
+                        counts[0]++;
+                    }
+                });
+
+                if (callback != null) {
+                    callback.onComplete(counts[0], counts[1], overlap[0], null);
+                }
+            } catch (Exception e) {
+                if (callback != null) {
+                    callback.onComplete(0, 0, false, e.getMessage());
+                }
+            }
+        });
+    }
+
+    public void updateTimetableEntry(
+            @NonNull TimetableEntryEntity entry,
+            @Nullable ScheduleSaveCallback callback
+    ) {
+        AppDatabase.databaseWriteExecutor.execute(() -> {
+            try {
+                boolean[] duplicate = new boolean[]{false};
+                boolean[] overlap = new boolean[]{false};
+                database.runInTransaction(() -> {
+                    List<TimetableEntryEntity> existing = timetableDao.getEntriesForDaySync(entry.dayOfWeek);
+                    if (SmartTimetableEngine.isDuplicateEntry(
+                            entry.subjectId, entry.dayOfWeek, entry.startTime, entry.endTime, existing, entry.id
+                    )) {
+                        duplicate[0] = true;
+                        return;
+                    }
+                    overlap[0] = SmartTimetableEngine.hasAnyOverlap(
+                            entry.dayOfWeek, entry.startTime, entry.endTime, existing, entry.id
+                    );
+                    entry.updatedAt = System.currentTimeMillis();
+                    timetableDao.update(entry);
+                });
+                if (callback != null) {
+                    if (duplicate[0]) {
+                        callback.onComplete(0, 1, false, "Duplicate class schedule already exists.");
+                    } else {
+                        callback.onComplete(1, 0, overlap[0], null);
+                    }
+                }
+            } catch (Exception e) {
+                if (callback != null) {
+                    callback.onComplete(0, 0, false, e.getMessage());
+                }
+            }
+        });
     }
 
     public void clearAllSubjectsAndAttendance() {

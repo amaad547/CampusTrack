@@ -10,7 +10,7 @@
         android:id="@+id/card_splash_logo"
         android:layout_width="240dp"
         android:layout_height="240dp"
-        app:cardBackgroundColor="@color/white"
+        app:cardBackgroundColor="@color/logo_card_surface"
         app:cardCornerRadius="44dp"
         app:cardElevation="2dp"
         app:layout_constraintBottom_toBottomOf="parent"

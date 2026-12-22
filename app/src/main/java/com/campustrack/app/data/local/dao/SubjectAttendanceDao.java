@@ -47,6 +47,9 @@ public interface SubjectAttendanceDao {
     @Query("SELECT * FROM subject_attendance ORDER BY class_date DESC, period_slot DESC")
     LiveData<List<SubjectAttendanceEntity>> observeAll();
 
+    @Query("SELECT * FROM subject_attendance ORDER BY id ASC")
+    List<SubjectAttendanceEntity> getAllSync();
+
     @Query("SELECT COUNT(*) FROM subject_attendance WHERE subject_id = :subjectId AND status IN ('PRESENT', 'ABSENT')")
     int countCountedForSubjectSync(long subjectId);
 

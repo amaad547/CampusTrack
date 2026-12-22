@@ -12,6 +12,8 @@
         android:layout_height="wrap_content"
         android:background="@color/md_theme_background"
         app:navigationContentDescription="@string/content_desc_back"
+        app:navigationIcon="@drawable/ic_chevron_left"
+        app:navigationIconTint="@color/md_theme_on_background"
         app:titleTextColor="@color/md_theme_on_background" />
 
     <androidx.core.widget.NestedScrollView

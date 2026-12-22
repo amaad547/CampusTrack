@@ -3,6 +3,8 @@ package com.campustrack.app.ui.dashboard;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -18,6 +20,7 @@ import com.campustrack.app.MainActivity;
 import com.campustrack.app.R;
 import com.campustrack.app.data.local.entity.CampusSessionEntity;
 import com.campustrack.app.data.local.entity.SubjectEntity;
+import com.campustrack.app.data.local.entity.TimetableEntryEntity;
 import com.campustrack.app.data.preferences.GeofencePreferences;
 import com.campustrack.app.databinding.FragmentHomeBinding;
 import com.campustrack.app.domain.model.SessionStatus;
@@ -25,16 +28,21 @@ import com.campustrack.app.domain.usecase.AttendanceCalculator;
 import com.campustrack.app.domain.usecase.CampusSessionEngine;
 import com.campustrack.app.domain.usecase.CampusSessionEngine.DailySummary;
 import com.campustrack.app.domain.usecase.ProfileValidator;
+import com.campustrack.app.domain.usecase.SmartTimetableEngine;
+import com.campustrack.app.domain.usecase.SmartTimetableEngine.DaySummary;
 import com.campustrack.app.ui.campus.CampusSetupActivity;
 import com.campustrack.app.ui.common.SamplePreviewData;
 import com.campustrack.app.ui.common.SamplePreviewData.CampusSessionItem;
+import com.campustrack.app.ui.timetable.TimetableActivity;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -45,6 +53,16 @@ public class HomeFragment extends Fragment {
 
     private FragmentHomeBinding binding;
     private DashboardViewModel viewModel;
+    private final Map<Long, String> subjectNamesById = new HashMap<>();
+    private List<TimetableEntryEntity> todayEntries = new ArrayList<>();
+    private final Handler clockHandler = new Handler(Looper.getMainLooper());
+    private final Runnable clockRunnable = new Runnable() {
+        @Override
+        public void run() {
+            renderTodayClasses();
+            clockHandler.postDelayed(this, 60_000L);
+        }
+    };
 
     @Nullable
     @Override
@@ -69,6 +87,12 @@ public class HomeFragment extends Fragment {
                 startActivity(new Intent(requireContext(), CampusSetupActivity.class))
         );
         binding.textViewAllHistory.setOnClickListener(v -> navigateTo(R.id.nav_history));
+        binding.textViewTimetable.setOnClickListener(v ->
+                startActivity(new Intent(requireContext(), TimetableActivity.class))
+        );
+        binding.cardTodayClasses.setOnClickListener(v ->
+                startActivity(new Intent(requireContext(), TimetableActivity.class))
+        );
 
         viewModel.getActiveLocation().observe(getViewLifecycleOwner(), location -> {
             if (location != null) {
@@ -79,7 +103,20 @@ public class HomeFragment extends Fragment {
         });
 
         viewModel.getAllSessions().observe(getViewLifecycleOwner(), this::renderSessions);
-        viewModel.getActiveSubjects().observe(getViewLifecycleOwner(), this::renderAttendanceSummary);
+        viewModel.getActiveSubjects().observe(getViewLifecycleOwner(), subjects -> {
+            subjectNamesById.clear();
+            if (subjects != null) {
+                for (SubjectEntity s : subjects) {
+                    subjectNamesById.put(s.id, s.name);
+                }
+            }
+            renderAttendanceSummary(subjects);
+            renderTodayClasses();
+        });
+        viewModel.getTodayTimetable().observe(getViewLifecycleOwner(), entries -> {
+            todayEntries = entries != null ? entries : new ArrayList<>();
+            renderTodayClasses();
+        });
 
         viewModel.getUserProfile().observe(getViewLifecycleOwner(), profile -> {
             if (profile != null) {
@@ -279,8 +316,90 @@ public class HomeFragment extends Fragment {
     }
 
     @Override
+    public void onResume() {
+        super.onResume();
+        renderTodayClasses();
+        clockHandler.postDelayed(clockRunnable, 60_000L);
+    }
+
+    @Override
+    public void onPause() {
+        super.onPause();
+        clockHandler.removeCallbacks(clockRunnable);
+    }
+
+    private void renderTodayClasses() {
+        if (binding == null) {
+            return;
+        }
+        if (todayEntries == null || todayEntries.isEmpty()) {
+            binding.textHomeCurrentClass.setText(R.string.timetable_home_empty);
+            binding.textHomeCurrentClass.setTextColor(
+                    ContextCompat.getColor(requireContext(), R.color.md_theme_on_surface_variant)
+            );
+            binding.textHomeNextClass.setVisibility(View.GONE);
+            binding.textHomeClassCounts.setVisibility(View.GONE);
+            return;
+        }
+
+        Calendar cal = Calendar.getInstance();
+        int nowMinutes = cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE);
+        DaySummary summary = SmartTimetableEngine.computeTodaySummary(
+                todayEntries, subjectNamesById, nowMinutes
+        );
+
+        if (summary.ongoingSlot != null) {
+            binding.textHomeCurrentClass.setText(getString(
+                    R.string.timetable_home_now_format,
+                    summary.ongoingSlot.subjectName,
+                    summary.ongoingSlot.startTime,
+                    summary.ongoingSlot.endTime
+            ));
+            binding.textHomeCurrentClass.setTextColor(
+                    ContextCompat.getColor(requireContext(), R.color.status_positive)
+            );
+        } else if (summary.nextClass != null) {
+            binding.textHomeCurrentClass.setText(getString(
+                    R.string.timetable_home_next_format,
+                    summary.nextClass.subjectName,
+                    SmartTimetableEngine.formatCountdown(summary.nextClass.minutesUntilStart),
+                    summary.nextClass.entry.startTime
+            ));
+            binding.textHomeCurrentClass.setTextColor(
+                    ContextCompat.getColor(requireContext(), R.color.md_theme_primary)
+            );
+        } else {
+            binding.textHomeCurrentClass.setText(R.string.timetable_home_no_more);
+            binding.textHomeCurrentClass.setTextColor(
+                    ContextCompat.getColor(requireContext(), R.color.md_theme_on_surface)
+            );
+        }
+
+        if (summary.ongoingSlot != null && summary.nextClass != null) {
+            binding.textHomeNextClass.setText(getString(
+                    R.string.timetable_home_next_format,
+                    summary.nextClass.subjectName,
+                    SmartTimetableEngine.formatCountdown(summary.nextClass.minutesUntilStart),
+                    summary.nextClass.entry.startTime
+            ));
+            binding.textHomeNextClass.setVisibility(View.VISIBLE);
+        } else {
+            binding.textHomeNextClass.setVisibility(View.GONE);
+        }
+
+        binding.textHomeClassCounts.setText(getString(
+                R.string.timetable_home_counts_format,
+                summary.endedCount,
+                summary.ongoingCount,
+                summary.upcomingCount
+        ));
+        binding.textHomeClassCounts.setVisibility(View.VISIBLE);
+    }
+
+    @Override
     public void onDestroyView() {
         super.onDestroyView();
+        clockHandler.removeCallbacks(clockRunnable);
         binding = null;
     }
 }

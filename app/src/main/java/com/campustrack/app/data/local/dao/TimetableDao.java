@@ -35,6 +35,12 @@ public interface TimetableDao {
     @Query("SELECT * FROM timetable_entries WHERE subject_id = :subjectId")
     List<TimetableEntryEntity> getEntriesForSubjectSync(long subjectId);
 
+    @Query("SELECT * FROM timetable_entries ORDER BY day_of_week ASC, start_time ASC")
+    LiveData<List<TimetableEntryEntity>> observeAllEntries();
+
+    @Query("SELECT * FROM timetable_entries ORDER BY day_of_week ASC, start_time ASC")
+    List<TimetableEntryEntity> getAllEntriesSync();
+
     @Query("DELETE FROM timetable_entries")
     void deleteAll();
 }

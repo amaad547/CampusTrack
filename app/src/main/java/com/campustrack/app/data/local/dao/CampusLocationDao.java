@@ -32,6 +32,9 @@ public interface CampusLocationDao {
     @Query("SELECT * FROM campus_locations ORDER BY updated_at DESC")
     LiveData<List<CampusLocationEntity>> observeAllLocations();
 
+    @Query("SELECT * FROM campus_locations ORDER BY id ASC")
+    List<CampusLocationEntity> getAllLocationsSync();
+
     @Query("UPDATE campus_locations SET is_active = 0")
     void deactivateAll();
 

@@ -15,11 +15,26 @@
         android:paddingEnd="@dimen/screen_padding_horizontal"
         android:paddingBottom="@dimen/screen_padding_bottom">
 
-        <TextView
-            style="@style/TextAppearance.CampusTrack.ScreenTitle"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/analytics_title" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                style="@style/TextAppearance.CampusTrack.ScreenTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/analytics_title" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/button_analytics_calendar"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/calendar_open_btn" />
+        </LinearLayout>
 
         <TextView
             android:layout_width="wrap_content"

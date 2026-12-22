@@ -318,4 +318,83 @@
     <string name="profile_semester_format">Semester %1$s</string>
     <string name="profile_id_format">ID: %1$s</string>
     <string name="home_greeting_named">Good morning, %1$s</string>
+
+    <!-- Smart Weekly Timetable -->
+    <string name="timetable_weekly_title">Weekly Timetable</string>
+    <string name="timetable_weekly_subtitle_format">%1$d weekly classes</string>
+    <string name="timetable_view_all">View Timetable</string>
+    <string name="timetable_add_class">Add Class</string>
+    <string name="timetable_edit_class">Edit Class</string>
+    <string name="timetable_select_days">Select weekdays</string>
+    <string name="timetable_select_subject">Select subject</string>
+    <string name="timetable_room_hint">Room number (optional)</string>
+    <string name="timetable_day_empty">No classes scheduled for this day.</string>
+    <string name="timetable_no_subjects">Add a subject first before scheduling classes.</string>
+    <string name="timetable_select_one_day">Select at least one weekday.</string>
+    <string name="timetable_status_now">NOW</string>
+    <string name="timetable_status_upcoming">UPCOMING</string>
+    <string name="timetable_status_ended">ENDED</string>
+    <string name="timetable_status_scheduled">SCHEDULED</string>
+    <string name="timetable_overlap_badge">Overlap</string>
+    <string name="timetable_free_period_format">Free period · %1$d min</string>
+    <string name="timetable_saved_count_format">Saved %1$d class(es).</string>
+    <string name="timetable_saved_with_overlap">Saved with overlapping schedule warning.</string>
+    <string name="timetable_duplicate_skipped">Duplicate schedule skipped.</string>
+    <string name="timetable_deleted_message">Class schedule deleted.</string>
+    <string name="timetable_delete_title">Delete Class Schedule?</string>
+    <string name="timetable_delete_message">This removes the scheduled class from your weekly timetable. Past attendance records remain intact.</string>
+    <string name="timetable_home_section_title">Today\'s Classes</string>
+    <string name="timetable_home_empty">No classes scheduled today.</string>
+    <string name="timetable_home_now_format">Now: %1$s (%2$s–%3$s)</string>
+    <string name="timetable_home_next_format">Next: %1$s %2$s (%3$s)</string>
+    <string name="timetable_home_counts_format">%1$d ended · %2$d now · %3$d upcoming</string>
+    <string name="timetable_home_no_more">No more classes scheduled today.</string>
+
+    <!-- Attendance Calendar -->
+    <string name="calendar_title">Attendance Calendar</string>
+    <string name="calendar_open_btn">Calendar</string>
+    <string name="calendar_all_subjects">All Subjects</string>
+    <string name="calendar_stats_recorded">Recorded</string>
+    <string name="calendar_stats_present">Present</string>
+    <string name="calendar_stats_absent">Absent</string>
+    <string name="calendar_stats_percent">Rate</string>
+    <string name="calendar_legend_present">Present</string>
+    <string name="calendar_legend_absent">Absent</string>
+    <string name="calendar_legend_mixed">Mixed</string>
+    <string name="calendar_legend_none">No Record</string>
+    <string name="calendar_selected_date_empty">No attendance records for this date.</string>
+    <string name="calendar_missing_note">Missing records are never counted as Absent.</string>
+    <string name="calendar_prev_month">Previous month</string>
+    <string name="calendar_next_month">Next month</string>
+
+    <!-- Backup & Restore -->
+    <string name="settings_section_backup">Backup &amp; Restore</string>
+    <string name="backup_create_btn">Create Backup</string>
+    <string name="backup_restore_btn">Restore from Backup</string>
+    <string name="backup_last_none">No backup created yet.</string>
+    <string name="backup_last_format">Last backup: %1$s · %2$s</string>
+    <string name="backup_file_size_format">%1$s (%2$s)</string>
+    <string name="backup_status_format">Status: %1$s</string>
+    <string name="backup_restore_explanation">Restoring replaces all current data with a validated CampusTrack JSON backup.</string>
+    <string name="backup_privacy_note">Backups are saved offline as unencrypted JSON files and contain personal &amp; academic data. Keep them secure.</string>
+    <string name="backup_success_format">Backup saved: %1$s</string>
+    <string name="backup_preview_title">Restore Backup?</string>
+    <string name="backup_preview_body_format">Created: %1$s\nApp version: %2$s\nSubjects: %3$d\nAttendance records: %4$d\nTimetable entries: %5$d\nProfile included: %6$s\n\nRestoring this backup will replace your current CampusTrack data. Make sure you have backed up your current data first.</string>
+    <string name="backup_restore_confirm">Restore</string>
+    <string name="backup_restore_success">Backup restored successfully.</string>
+    <string name="backup_yes">Yes</string>
+    <string name="backup_no">No</string>
+
+    <!-- Settings Overview Categories -->
+    <string name="settings_cat_profile_sub">View and edit your student details</string>
+    <string name="settings_cat_appearance_sub">Light, dark, or follow system theme</string>
+    <string name="settings_cat_campus_sub">Campus location, radius, and tracking status</string>
+    <string name="settings_cat_notifications_sub">Manage entry, attendance, and review alerts</string>
+    <string name="settings_cat_backup_sub">Export or restore your offline JSON backup</string>
+    <string name="settings_cat_data_sub">Clear campus history or attendance records</string>
+    <string name="settings_cat_about_sub">Version info and developer credits</string>
+    <string name="settings_campus_configure_btn">Configure Campus &amp; Geofence</string>
+    <string name="settings_campus_coords_format">Coordinates: %1$.5f, %2$.5f · Radius: %3$.0f m</string>
+    <string name="settings_clear_history_detail">Permanently removes all campus entry and exit sessions from this device. Subjects and attendance records are not affected.</string>
+    <string name="settings_clear_attendance_detail">Permanently removes all subjects, timetable schedules, and attendance records from this device. Campus session history is not affected.</string>
 </resources>

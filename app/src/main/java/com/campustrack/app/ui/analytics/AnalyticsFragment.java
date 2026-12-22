@@ -1,5 +1,6 @@
 package com.campustrack.app.ui.analytics;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -19,6 +20,7 @@ import com.campustrack.app.databinding.FragmentAnalyticsBinding;
 import com.campustrack.app.domain.usecase.AnalyticsCalculator;
 import com.campustrack.app.domain.usecase.AnalyticsCalculator.AttendanceHighlights;
 import com.campustrack.app.domain.usecase.AnalyticsCalculator.MonthlyCampusStats;
+import com.campustrack.app.ui.calendar.AttendanceCalendarActivity;
 import com.campustrack.app.ui.common.SamplePreviewData.MonthlyTrendPoint;
 
 import java.util.Calendar;
@@ -56,6 +58,10 @@ public class AnalyticsFragment extends Fragment {
 
         binding.recyclerSubjectAnalytics.setLayoutManager(new LinearLayoutManager(requireContext()));
         binding.recyclerSubjectAnalytics.setAdapter(adapter);
+
+        binding.buttonAnalyticsCalendar.setOnClickListener(v ->
+                startActivity(new Intent(requireContext(), AttendanceCalendarActivity.class))
+        );
 
         viewModel.getActiveSubjects().observe(getViewLifecycleOwner(), this::renderSubjects);
         viewModel.getAllAttendance().observe(getViewLifecycleOwner(), this::renderMonthlyTrend);

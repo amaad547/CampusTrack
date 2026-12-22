@@ -27,7 +27,7 @@
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="76dp"
                 android:layout_height="76dp"
-                app:cardBackgroundColor="@color/white"
+                app:cardBackgroundColor="@color/logo_card_surface"
                 app:cardCornerRadius="18dp"
                 app:cardElevation="1dp"
                 app:strokeColor="@color/md_theme_outline_subtle"

@@ -3,45 +3,48 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 
-    <!-- Light theme surface & fresh-green brand tokens -->
-    <color name="md_theme_primary">#1B7F37</color>
+    <!-- Refined Light Mode palette (neutral-first, restrained brand green) -->
+    <color name="md_theme_primary">#188348</color>
     <color name="md_theme_on_primary">#FFFFFF</color>
-    <color name="md_theme_primary_container">#D9F2DC</color>
-    <color name="md_theme_on_primary_container">#0A3618</color>
+    <color name="md_theme_primary_container">#E8F4EB</color>
+    <color name="md_theme_on_primary_container">#11522E</color>
 
-    <color name="md_theme_secondary">#4C6352</color>
+    <color name="md_theme_secondary">#56625A</color>
     <color name="md_theme_on_secondary">#FFFFFF</color>
-    <color name="md_theme_secondary_container">#DCECE0</color>
-    <color name="md_theme_on_secondary_container">#102618</color>
+    <color name="md_theme_secondary_container">#EFF2F0</color>
+    <color name="md_theme_on_secondary_container">#202923</color>
 
-    <color name="md_theme_background">#F4F8F4</color>
-    <color name="md_theme_on_background">#131C15</color>
+    <color name="md_theme_background">#F7F9F7</color>
+    <color name="md_theme_on_background">#202923</color>
     <color name="md_theme_surface">#FFFFFF</color>
-    <color name="md_theme_on_surface">#131C15</color>
-    <color name="md_theme_surface_variant">#E7EFE8</color>
-    <color name="md_theme_on_surface_variant">#4E5E52</color>
-    <color name="md_theme_outline">#C5D3C7</color>
-    <color name="md_theme_outline_subtle">#DFEAE0</color>
+    <color name="md_theme_on_surface">#202923</color>
+    <color name="md_theme_surface_elevated">#FFFFFF</color>
+    <color name="md_theme_surface_variant">#F0F3F1</color>
+    <color name="md_theme_on_surface_variant">#68736B</color>
+    <color name="md_theme_outline">#C8D0CA</color>
+    <color name="md_theme_outline_subtle">#E5EAE6</color>
+    <color name="md_theme_disabled">#9AA39C</color>
 
-    <color name="md_theme_error">#B91C1C</color>
+    <color name="md_theme_error">#C62828</color>
     <color name="md_theme_on_error">#FFFFFF</color>
-    <color name="md_theme_error_container">#FEE2E2</color>
+    <color name="md_theme_error_container">#FDECEA</color>
     <color name="md_theme_on_error_container">#7F1D1D</color>
 
-    <!-- Semantic status tokens -->
-    <color name="status_positive">#15803D</color>
-    <color name="status_positive_container">#DCFCE7</color>
+    <!-- Semantic attendance status tokens -->
+    <color name="status_positive">#188348</color>
+    <color name="status_positive_container">#E8F4EB</color>
     <color name="status_warning">#B45309</color>
     <color name="status_warning_container">#FEF3C7</color>
-    <color name="status_neutral">#475569</color>
-    <color name="status_neutral_container">#E2E8F0</color>
-    <color name="status_danger">#B91C1C</color>
-    <color name="status_danger_container">#FEE2E2</color>
+    <color name="status_neutral">#68736B</color>
+    <color name="status_neutral_container">#ECEFEC</color>
+    <color name="status_danger">#C62828</color>
+    <color name="status_danger_container">#FDECEA</color>
 
-    <!-- Chart & nav tokens -->
+    <!-- Navigation, chart & splash tokens (neutral surfaces) -->
     <color name="nav_surface">#FFFFFF</color>
-    <color name="nav_indicator">#D9F2DC</color>
-    <color name="chart_track">#E3EDE4</color>
-    <color name="chart_target_line">#829A87</color>
-    <color name="splash_background">#F2FAEE</color>
+    <color name="nav_indicator">#E8F4EB</color>
+    <color name="chart_track">#E8ECE9</color>
+    <color name="chart_target_line">#94A097</color>
+    <color name="splash_background">#F7F9F7</color>
+    <color name="logo_card_surface">#FFFFFF</color>
 </resources>

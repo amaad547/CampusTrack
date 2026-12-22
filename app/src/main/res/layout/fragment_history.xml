@@ -27,18 +27,12 @@
                 android:layout_weight="1"
                 android:text="@string/history_title" />
 
-            <TextView
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/button_open_calendar"
+                style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_pill_badge"
-                android:paddingStart="@dimen/spacing_md"
-                android:paddingTop="@dimen/spacing_xs"
-                android:paddingEnd="@dimen/spacing_md"
-                android:paddingBottom="@dimen/spacing_xs"
-                android:text="@string/preview_badge"
-                android:textColor="@color/md_theme_on_primary_container"
-                android:textSize="@dimen/text_caption"
-                android:textStyle="bold" />
+                android:text="@string/calendar_open_btn" />
         </LinearLayout>
 
         <TextView

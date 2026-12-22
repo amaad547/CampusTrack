@@ -3,45 +3,48 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 
-    <!-- Dark theme surface & fresh-green brand tokens -->
-    <color name="md_theme_primary">#74D680</color>
-    <color name="md_theme_on_primary">#073816</color>
-    <color name="md_theme_primary_container">#144F26</color>
-    <color name="md_theme_on_primary_container">#D9F2DC</color>
+    <!-- Refined Dark Mode palette (neutral dark, subtle green accents only) -->
+    <color name="md_theme_primary">#55B77B</color>
+    <color name="md_theme_on_primary">#0E2316</color>
+    <color name="md_theme_primary_container">#263B2D</color>
+    <color name="md_theme_on_primary_container">#DCEFE1</color>
 
-    <color name="md_theme_secondary">#B1CBB6</color>
-    <color name="md_theme_on_secondary">#1E3524</color>
-    <color name="md_theme_secondary_container">#263D2C</color>
-    <color name="md_theme_on_secondary_container">#D6E8D9</color>
+    <color name="md_theme_secondary">#A7B2A9</color>
+    <color name="md_theme_on_secondary">#1A211C</color>
+    <color name="md_theme_secondary_container">#242E27</color>
+    <color name="md_theme_on_secondary_container">#EDF3EE</color>
 
-    <color name="md_theme_background">#0D130F</color>
-    <color name="md_theme_on_background">#E5EFE7</color>
-    <color name="md_theme_surface">#141C16</color>
-    <color name="md_theme_on_surface">#E5EFE7</color>
-    <color name="md_theme_surface_variant">#1D2820</color>
-    <color name="md_theme_on_surface_variant">#98AE9D</color>
-    <color name="md_theme_outline">#2E4033</color>
-    <color name="md_theme_outline_subtle">#202D24</color>
+    <color name="md_theme_background">#121713</color>
+    <color name="md_theme_on_background">#EDF3EE</color>
+    <color name="md_theme_surface">#1D2520</color>
+    <color name="md_theme_on_surface">#EDF3EE</color>
+    <color name="md_theme_surface_elevated">#242E27</color>
+    <color name="md_theme_surface_variant">#242E27</color>
+    <color name="md_theme_on_surface_variant">#A7B2A9</color>
+    <color name="md_theme_outline">#3D4A40</color>
+    <color name="md_theme_outline_subtle">#303B33</color>
+    <color name="md_theme_disabled">#6E7971</color>
 
-    <color name="md_theme_error">#FCA5A5</color>
-    <color name="md_theme_on_error">#5C1010</color>
-    <color name="md_theme_error_container">#451A1A</color>
-    <color name="md_theme_on_error_container">#FECACA</color>
+    <color name="md_theme_error">#F28B82</color>
+    <color name="md_theme_on_error">#4A1111</color>
+    <color name="md_theme_error_container">#3B1F1F</color>
+    <color name="md_theme_on_error_container">#FAD2CF</color>
 
-    <!-- Semantic status tokens -->
-    <color name="status_positive">#4ADE80</color>
-    <color name="status_positive_container">#133322</color>
-    <color name="status_warning">#FBBF24</color>
-    <color name="status_warning_container">#3B2B10</color>
-    <color name="status_neutral">#94A3B8</color>
-    <color name="status_neutral_container">#242C3A</color>
-    <color name="status_danger">#F87171</color>
-    <color name="status_danger_container">#3D1B1B</color>
+    <!-- Semantic attendance status tokens -->
+    <color name="status_positive">#55B77B</color>
+    <color name="status_positive_container">#263B2D</color>
+    <color name="status_warning">#F0B44C</color>
+    <color name="status_warning_container">#3A2E16</color>
+    <color name="status_neutral">#A7B2A9</color>
+    <color name="status_neutral_container">#242E27</color>
+    <color name="status_danger">#F28B82</color>
+    <color name="status_danger_container">#3B1F1F</color>
 
-    <!-- Chart & nav tokens -->
-    <color name="nav_surface">#121914</color>
-    <color name="nav_indicator">#194426</color>
-    <color name="chart_track">#223026</color>
-    <color name="chart_target_line">#5F7A66</color>
-    <color name="splash_background">#0D130F</color>
+    <!-- Navigation, chart & splash tokens (neutral dark surfaces) -->
+    <color name="nav_surface">#1D2520</color>
+    <color name="nav_indicator">#263B2D</color>
+    <color name="chart_track">#2A342D</color>
+    <color name="chart_target_line">#6E7971</color>
+    <color name="splash_background">#121713</color>
+    <color name="logo_card_surface">#EBF3EB</color>
 </resources>

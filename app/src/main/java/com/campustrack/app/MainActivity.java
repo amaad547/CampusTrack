@@ -75,6 +75,10 @@ public class MainActivity extends AppCompatActivity {
 
     private void showTab(@IdRes int tabId) {
         currentTabId = tabId;
+        getSupportFragmentManager().popBackStackImmediate(
+                null,
+                androidx.fragment.app.FragmentManager.POP_BACK_STACK_INCLUSIVE
+        );
         Fragment fragment = createFragmentForTab(tabId);
         getSupportFragmentManager()
                 .beginTransaction()

@@ -19,6 +19,7 @@ import com.campustrack.app.data.local.entity.TimetableEntryEntity;
 import com.campustrack.app.data.repository.SubjectRepository;
 import com.campustrack.app.databinding.DialogAddSubjectBinding;
 import com.campustrack.app.databinding.FragmentSubjectsBinding;
+import com.campustrack.app.ui.timetable.TimetableActivity;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 
@@ -84,6 +85,9 @@ public class SubjectsFragment extends Fragment {
         });
 
         binding.fabAddSubject.setOnClickListener(v -> showAddSubjectDialog());
+        binding.cardTodayTimetable.setOnClickListener(v ->
+                startActivity(new Intent(requireContext(), TimetableActivity.class))
+        );
     }
 
     private void renderTodayTimetable() {
