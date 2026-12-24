@@ -22,6 +22,7 @@ import com.campustrack.app.domain.usecase.AnalyticsCalculator.AttendanceHighligh
 import com.campustrack.app.domain.usecase.AnalyticsCalculator.MonthlyCampusStats;
 import com.campustrack.app.ui.calendar.AttendanceCalendarActivity;
 import com.campustrack.app.ui.common.SamplePreviewData.MonthlyTrendPoint;
+import com.campustrack.app.ui.predictor.AttendancePredictorActivity;
 
 import java.util.Calendar;
 import java.util.List;
@@ -59,6 +60,9 @@ public class AnalyticsFragment extends Fragment {
         binding.recyclerSubjectAnalytics.setLayoutManager(new LinearLayoutManager(requireContext()));
         binding.recyclerSubjectAnalytics.setAdapter(adapter);
 
+        binding.buttonAnalyticsPredictor.setOnClickListener(v ->
+                startActivity(new Intent(requireContext(), AttendancePredictorActivity.class))
+        );
         binding.buttonAnalyticsCalendar.setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), AttendanceCalendarActivity.class))
         );

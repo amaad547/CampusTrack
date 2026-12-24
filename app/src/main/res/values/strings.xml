@@ -397,4 +397,33 @@
     <string name="settings_campus_coords_format">Coordinates: %1$.5f, %2$.5f · Radius: %3$.0f m</string>
     <string name="settings_clear_history_detail">Permanently removes all campus entry and exit sessions from this device. Subjects and attendance records are not affected.</string>
     <string name="settings_clear_attendance_detail">Permanently removes all subjects, timetable schedules, and attendance records from this device. Campus session history is not affected.</string>
+
+    <!-- Attendance Predictor -->
+    <string name="predictor_title">Attendance Predictor</string>
+    <string name="predictor_open_btn">Predictor</string>
+    <string name="predictor_target_label">Target Attendance</string>
+    <string name="predictor_target_format">%1$d%%</string>
+    <string name="predictor_change_target">Change</string>
+    <string name="predictor_target_dialog_title">Set Target Attendance (%)</string>
+    <string name="predictor_target_invalid">Enter a value between 1 and 100.</string>
+    <string name="predictor_overall_title">Overall Prediction</string>
+    <string name="predictor_subjects_title">Subject-wise Predictions</string>
+    <string name="predictor_subjects_empty">No subjects tracked yet.</string>
+    <string name="predictor_no_records">No attendance records available yet.</string>
+    <string name="predictor_achieved">Congratulations! You have achieved your attendance target.</string>
+    <string name="predictor_need_format">You need to attend the next %1$d consecutive classes to reach %2$d%%.</string>
+    <string name="predictor_can_miss_format">You can miss up to %1$d consecutive class(es) while maintaining at least %2$d%%.</string>
+    <string name="predictor_can_miss_none">Attend the next class to stay at or above %1$d%%.</string>
+    <string name="predictor_unreachable">Target of 100%% cannot be reached after an absence.</string>
+    <string name="predictor_status_on_target">On Target</string>
+    <string name="predictor_status_below">Below Target</string>
+    <string name="predictor_status_none">No Records</string>
+    <string name="predictor_status_unreachable">Unreachable</string>
+    <string name="predictor_counts_format">%1$d / %2$d classes · Target %3$d%%</string>
+    <string name="predictor_detail_current">Current attendance</string>
+    <string name="predictor_detail_target">Required target</string>
+    <string name="predictor_detail_projected">Projected after attending required classes</string>
+    <string name="predictor_detail_formula_below">Formula: CEIL((%1$d%% × %2$d - %3$d) / (1 - %1$d%%)) = %4$d class(es).</string>
+    <string name="predictor_detail_formula_above">Formula: FLOOR(%1$d / %2$d%% - %3$d) = %4$d class(es) you can miss.</string>
+    <string name="predictor_disclaimer">Predictions are read-only projections based on recorded PRESENT and ABSENT classes. Pending, cancelled, and missing records are excluded.</string>
 </resources>

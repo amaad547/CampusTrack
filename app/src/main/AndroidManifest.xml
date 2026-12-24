@@ -62,6 +62,12 @@
             android:parentActivityName=".MainActivity"
             android:windowSoftInputMode="adjustResize" />
 
+        <activity
+            android:name=".ui.predictor.AttendancePredictorActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity"
+            android:windowSoftInputMode="adjustResize" />
+
         <receiver
             android:name=".location.GeofenceReceiver"
             android:enabled="true"

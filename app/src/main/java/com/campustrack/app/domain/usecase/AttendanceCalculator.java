@@ -51,7 +51,8 @@ public final class AttendanceCalculator {
         }
 
         double raw = (targetFraction * counted - safePresent) / (1.0 - targetFraction);
-        return (int) Math.max(0, Math.ceil(raw));
+        // Guard against IEEE-754 overshoot (e.g., 1.0 / (1.0 - 0.8) = 5.000000000000001)
+        return (int) Math.max(0, Math.ceil(raw - 1e-9));
     }
 
     /**
