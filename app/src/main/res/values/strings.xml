@@ -426,4 +426,90 @@
     <string name="predictor_detail_formula_below">Formula: CEIL((%1$d%% × %2$d - %3$d) / (1 - %1$d%%)) = %4$d class(es).</string>
     <string name="predictor_detail_formula_above">Formula: FLOOR(%1$d / %2$d%% - %3$d) = %4$d class(es) you can miss.</string>
     <string name="predictor_disclaimer">Predictions are read-only projections based on recorded PRESENT and ABSENT classes. Pending, cancelled, and missing records are excluded.</string>
+
+    <!-- UI/UX Upgrade & Data Visualization -->
+    <string name="home_quick_access_timetable">Timetable</string>
+    <string name="home_quick_access_calendar">Calendar</string>
+    <string name="home_quick_access_predictor">Predictor</string>
+    <string name="subjects_open_timetable">Timetable</string>
+
+    <string name="analytics_trend_line_title">Attendance trend</string>
+    <string name="analytics_trend_line_subtitle">Percentage over time (cancelled classes excluded)</string>
+    <string name="analytics_filter_monthly">Monthly</string>
+    <string name="analytics_filter_weekly">Weekly</string>
+    <string name="analytics_comparison_title">Subject comparison</string>
+    <string name="analytics_comparison_subtitle">Compare each subject against your %1$d%% target</string>
+    <string name="analytics_comparison_empty">Record classes for at least one subject to compare attendance.</string>
+    <string name="analytics_monthly_pv_title">Monthly present vs. absent</string>
+    <string name="analytics_monthly_pv_subtitle">Actual recorded classes month by month</string>
+    <string name="analytics_monthly_pv_empty">No recorded classes yet to compare by month.</string>
+    <string name="analytics_distribution_title">Attendance distribution</string>
+    <string name="analytics_distribution_subtitle">Breakdown of recorded present, absent, and cancelled classes</string>
+    <string name="analytics_distribution_empty">No attendance records logged yet.</string>
+    <string name="analytics_distribution_total_format">%1$d total</string>
+    <string name="analytics_distribution_note">Unrecorded and missing dates are never counted as absent.</string>
+    <string name="analytics_target_badge_format">Target %1$d%%</string>
+
+    <string name="predictor_scenario_title">What-if scenario</string>
+    <string name="predictor_scenario_subtitle">Simulate upcoming classes to see how your overall attendance changes</string>
+    <string name="predictor_scenario_attend">Attend</string>
+    <string name="predictor_scenario_miss">Miss</string>
+    <string name="predictor_scenario_result_format">Projected after +%1$d attended, +%2$d missed: %3$.1f%% (%4$d/%5$d)</string>
+    <string name="predictor_scenario_empty">Record at least one class or add upcoming classes above to preview the curve.</string>
+    <string name="predictor_scenario_reset">Reset</string>
+    <string name="content_desc_decrease">Decrease</string>
+    <string name="content_desc_increase">Increase</string>
+    <string name="content_desc_profile">Open profile</string>
+
+    <!-- Phase 1: Dashboard & Analytics Redesign -->
+    <string name="home_subject_overview_title">Subject overview</string>
+    <string name="home_subject_overview_empty">Add subjects to track attendance progress here.</string>
+    <string name="home_attendance_counts_format">%1$d present of %2$d conducted</string>
+    <string name="analytics_filter_all_time">All time</string>
+    <string name="analytics_total_label">Total</string>
+    <string name="analytics_trend_all_time_subtitle">Historical attendance percentage across all recorded months</string>
+    <string name="analytics_trend_weekly_subtitle">Weekly attendance percentage across the last 8 weeks</string>
+    <string name="analytics_trend_monthly_subtitle">Monthly attendance percentage across the last 6 months</string>
+    <string name="analytics_filter_empty">No recorded classes in this time range.</string>
+
+    <!-- Phase 2: Subjects & Attendance UI Redesign -->
+    <string name="attendance_filter_all">All</string>
+    <string name="attendance_filter_present">Present</string>
+    <string name="attendance_filter_absent">Absent</string>
+    <string name="attendance_filter_cancelled">Cancelled</string>
+    <string name="attendance_filter_empty">No records match the selected filter.</string>
+    <string name="attendance_source_auto">Source: Automatic (campus geofence)</string>
+    <string name="attendance_source_manual">Source: Manual entry</string>
+    <string name="attendance_source_corrected">Manually corrected</string>
+    <string name="subject_detail_open_predictor">Open predictor</string>
+    <string name="subject_detail_target_format">Target %1$d%%</string>
+    <string name="subject_detail_schedule_summary_none">No scheduled classes</string>
+    <string name="subject_detail_need_target_format">Attend the next %1$d consecutive class(es) to reach %2$d%%.</string>
+    <string name="subject_detail_can_miss_target_format">You can miss up to %1$d class(es) and stay at or above %2$d%%.</string>
+    <string name="subject_detail_can_miss_zero_target_format">Attend the next class to maintain %1$d%%.</string>
+    <string name="analytics_donut_label">records</string>
+    <string name="analytics_detailed_insights">Detailed insights</string>
+    <string name="analytics_detailed_insights_sub">Distribution, highlights, campus stats &amp; breakdown</string>
+    <string name="analytics_monthly_summary_title">Monthly summary</string>
+
+    <!-- In-App APK Update System -->
+    <string name="settings_check_updates">Check for updates</string>
+    <string name="settings_check_updates_sub">Check for a newer version of CampusTrack</string>
+    <string name="update_checking">Checking for updates…</string>
+    <string name="update_up_to_date_format">You\'re up to date (v%1$s).</string>
+    <string name="update_dialog_title">Update available</string>
+    <string name="update_latest_version_format">CampusTrack v%1$s</string>
+    <string name="update_current_version_format">Current version: v%1$s</string>
+    <string name="update_release_notes_label">What\'s new</string>
+    <string name="update_release_notes_empty">Bug fixes and improvements.</string>
+    <string name="update_btn_now">Update Now</string>
+    <string name="update_btn_later">Later</string>
+    <string name="update_btn_retry">Retry</string>
+    <string name="update_btn_install">Install</string>
+    <string name="update_downloading_starting">Starting download…</string>
+    <string name="update_verified_ready">Download verified. Opening installer…</string>
+    <string name="update_permission_title">Allow app installs</string>
+    <string name="update_permission_message">To install the downloaded CampusTrack update, allow this app to install unknown apps in Settings. After enabling it, return here and tap Install.</string>
+    <string name="update_permission_open_settings">Open Settings</string>
+    <string name="update_install_failed">Unable to open the package installer on this device.</string>
 </resources>

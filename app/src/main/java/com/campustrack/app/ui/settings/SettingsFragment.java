@@ -11,7 +11,10 @@ import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 
 import com.campustrack.app.R;
+import com.campustrack.app.data.update.AppUpdateManager;
 import com.campustrack.app.databinding.FragmentSettingsBinding;
+import com.campustrack.app.domain.model.UpdateInfo;
+import com.campustrack.app.ui.update.UpdateDialogHelper;
 
 /**
  * Clean Settings overview presenting 7 dedicated category cards.
@@ -45,7 +48,48 @@ public class SettingsFragment extends Fragment {
         binding.cardCatNotifications.setOnClickListener(v -> openSubpage(new NotificationsSettingsFragment()));
         binding.cardCatBackup.setOnClickListener(v -> openSubpage(new BackupRestoreSettingsFragment()));
         binding.cardCatData.setOnClickListener(v -> openSubpage(new DataManagementSettingsFragment()));
+        binding.cardCatUpdates.setOnClickListener(v -> checkForUpdatesManually());
         binding.cardCatAbout.setOnClickListener(v -> openSubpage(new AboutSettingsFragment()));
+    }
+
+    private void checkForUpdatesManually() {
+        if (binding == null || !isAdded()) {
+            return;
+        }
+        binding.cardCatUpdates.setEnabled(false);
+        UpdateDialogHelper.showFeedback(requireActivity(), binding.getRoot(), getString(R.string.update_checking));
+        AppUpdateManager.checkForUpdate(requireContext(), true, new AppUpdateManager.UpdateCheckCallback() {
+            @Override
+            public void onUpdateAvailable(@NonNull UpdateInfo info, long installedCode, @NonNull String installedName) {
+                if (binding == null || !isAdded()) {
+                    return;
+                }
+                binding.cardCatUpdates.setEnabled(true);
+                UpdateDialogHelper.showUpdateDialog(requireActivity(), info, installedName, false);
+            }
+
+            @Override
+            public void onUpToDate(long installedCode, @NonNull String installedName) {
+                if (binding == null || !isAdded()) {
+                    return;
+                }
+                binding.cardCatUpdates.setEnabled(true);
+                UpdateDialogHelper.showFeedback(
+                        requireActivity(),
+                        binding.getRoot(),
+                        getString(R.string.update_up_to_date_format, installedName)
+                );
+            }
+
+            @Override
+            public void onError(@NonNull String message) {
+                if (binding == null || !isAdded()) {
+                    return;
+                }
+                binding.cardCatUpdates.setEnabled(true);
+                UpdateDialogHelper.showFeedback(requireActivity(), binding.getRoot(), message);
+            }
+        });
     }
 
     private void openSubpage(@NonNull Fragment fragment) {
@@ -56,10 +100,10 @@ public class SettingsFragment extends Fragment {
         }
         fm.beginTransaction()
                 .setCustomAnimations(
-                        android.R.anim.fade_in,
-                        android.R.anim.fade_out,
-                        android.R.anim.fade_in,
-                        android.R.anim.fade_out
+                        R.anim.fade_slide_in,
+                        R.anim.fade_out,
+                        R.anim.fade_slide_in,
+                        R.anim.fade_out
                 )
                 .replace(R.id.fragment_container, fragment)
                 .addToBackStack(BACK_STACK_TAG)

@@ -13,13 +13,16 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.fragment.app.Fragment;
 
+import com.campustrack.app.data.update.AppUpdateManager;
 import com.campustrack.app.databinding.ActivityMainBinding;
+import com.campustrack.app.domain.model.UpdateInfo;
 import com.campustrack.app.location.AutoAttendanceEvaluator;
 import com.campustrack.app.ui.analytics.AnalyticsFragment;
 import com.campustrack.app.ui.dashboard.HomeFragment;
 import com.campustrack.app.ui.history.HistoryFragment;
 import com.campustrack.app.ui.settings.SettingsFragment;
 import com.campustrack.app.ui.subjects.SubjectsFragment;
+import com.campustrack.app.ui.update.UpdateDialogHelper;
 
 /**
  * Top-level navigation host for CampusTrack.
@@ -61,16 +64,56 @@ public class MainActivity extends AppCompatActivity {
             return true;
         });
 
+        binding.bottomNavigation.setOnItemReselectedListener(item -> {
+            if (getSupportFragmentManager().getBackStackEntryCount() > 0) {
+                getSupportFragmentManager().popBackStack(
+                        null,
+                        androidx.fragment.app.FragmentManager.POP_BACK_STACK_INCLUSIVE
+                );
+            }
+        });
+
         if (savedInstanceState != null) {
             currentTabId = savedInstanceState.getInt(KEY_SELECTED_TAB, R.id.nav_home);
             binding.bottomNavigation.setSelectedItemId(currentTabId);
         } else {
             showTab(R.id.nav_home);
+            // Non-blocking background check respecting 24-hour cooldown & dismissed version
+            AppUpdateManager.checkForUpdate(this, false, new AppUpdateManager.UpdateCheckCallback() {
+                @Override
+                public void onUpdateAvailable(@NonNull UpdateInfo info, long installedCode, @NonNull String installedName) {
+                    UpdateDialogHelper.showUpdateDialog(MainActivity.this, info, installedName, true);
+                }
+
+                @Override
+                public void onUpToDate(long installedCode, @NonNull String installedName) {
+                    // Silent for automatic checks
+                }
+
+                @Override
+                public void onError(@NonNull String message) {
+                    // Silent for automatic checks
+                }
+            });
         }
     }
 
     public void navigateToTab(@IdRes int tabId) {
         binding.bottomNavigation.setSelectedItemId(tabId);
+    }
+
+    /**
+     * Switches to the Settings tab and opens the Student Profile screen directly.
+     */
+    public void openProfileSettings() {
+        currentTabId = R.id.nav_settings;
+        binding.bottomNavigation.setSelectedItemId(R.id.nav_settings);
+        getSupportFragmentManager()
+                .beginTransaction()
+                .setCustomAnimations(R.anim.fade_slide_in, R.anim.fade_out, R.anim.fade_slide_in, R.anim.fade_out)
+                .replace(R.id.fragment_container, new com.campustrack.app.ui.settings.ProfileSettingsFragment())
+                .addToBackStack(com.campustrack.app.ui.settings.SettingsFragment.BACK_STACK_TAG)
+                .commit();
     }
 
     private void showTab(@IdRes int tabId) {
@@ -82,7 +125,7 @@ public class MainActivity extends AppCompatActivity {
         Fragment fragment = createFragmentForTab(tabId);
         getSupportFragmentManager()
                 .beginTransaction()
-                .setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out)
+                .setCustomAnimations(R.anim.fade_slide_in, R.anim.fade_out)
                 .replace(R.id.fragment_container, fragment)
                 .commit();
     }
