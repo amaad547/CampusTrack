@@ -1,5 +1,6 @@
 package com.campustrack.app.ui.analytics;
 
+import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.DashPathEffect;
@@ -7,11 +8,13 @@ import android.graphics.Paint;
 import android.graphics.RectF;
 import android.util.AttributeSet;
 import android.view.View;
+import android.view.animation.DecelerateInterpolator;
 
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 
 import com.campustrack.app.R;
+import com.campustrack.app.ui.common.AnimationUtils;
 import com.campustrack.app.ui.common.SamplePreviewData.MonthlyTrendPoint;
 
 import java.util.Collections;
@@ -32,6 +35,8 @@ public class MonthlyTrendBarView extends View {
     private final RectF rect = new RectF();
 
     private List<MonthlyTrendPoint> points = Collections.emptyList();
+    private float animProgress = 1f;
+    private ValueAnimator animator;
 
     public MonthlyTrendBarView(Context context) {
         super(context);
@@ -74,7 +79,31 @@ public class MonthlyTrendBarView extends View {
 
     public void setData(List<MonthlyTrendPoint> newPoints) {
         this.points = newPoints != null ? newPoints : Collections.emptyList();
-        invalidate();
+        if (animator != null) {
+            animator.cancel();
+        }
+        if (!AnimationUtils.areAnimationsEnabled(getContext()) || points.isEmpty()) {
+            animProgress = 1f;
+            invalidate();
+            return;
+        }
+        animProgress = 0f;
+        animator = ValueAnimator.ofFloat(0f, 1f);
+        animator.setDuration(AnimationUtils.CHART_ANIM_DURATION_MS);
+        animator.setInterpolator(new DecelerateInterpolator());
+        animator.addUpdateListener(a -> {
+            animProgress = (float) a.getAnimatedValue();
+            invalidate();
+        });
+        animator.start();
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        if (animator != null) {
+            animator.cancel();
+        }
+        super.onDetachedFromWindow();
     }
 
     @Override
@@ -118,14 +147,16 @@ public class MonthlyTrendBarView extends View {
 
             // Data bar
             float clamped = Math.max(0f, Math.min(100f, point.percentage));
-            float barTop = chartBottom - ((clamped / 100f) * chartHeight);
+            float barTop = chartBottom - ((clamped / 100f) * chartHeight * animProgress);
             barPaint.setColor(clamped >= 75f ? primaryColor : warningColor);
             rect.set(left, barTop, right, chartBottom);
             canvas.drawRoundRect(rect, cornerRadius, cornerRadius, barPaint);
 
             // Value above bar
-            String valueText = String.format(Locale.US, "%.0f%%", clamped);
-            canvas.drawText(valueText, centerX, Math.max(12f * density, barTop - 6f * density), valuePaint);
+            if (animProgress > 0.85f) {
+                String valueText = String.format(Locale.US, "%.0f%%", clamped);
+                canvas.drawText(valueText, centerX, Math.max(12f * density, barTop - 6f * density), valuePaint);
+            }
 
             // Month label below bar
             canvas.drawText(point.monthLabel, centerX, height - 6f * density, labelPaint);

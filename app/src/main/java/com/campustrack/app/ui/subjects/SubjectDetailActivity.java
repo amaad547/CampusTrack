@@ -2,10 +2,19 @@ package com.campustrack.app.ui.subjects;
 
 import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
+import android.content.Intent;
 import android.content.res.Configuration;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ArrayAdapter;
+
+import com.campustrack.app.data.preferences.AttendancePreferences;
+import com.campustrack.app.ui.common.AnimationUtils;
+import com.campustrack.app.ui.predictor.AttendancePredictorActivity;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
@@ -43,7 +52,6 @@ import java.util.Locale;
 public class SubjectDetailActivity extends AppCompatActivity {
 
     public static final String EXTRA_SUBJECT_ID = "extra_subject_id";
-    private static final double DEFAULT_TARGET = 0.75;
 
     private ActivitySubjectDetailBinding binding;
     private SubjectRepository repository;
@@ -52,6 +60,8 @@ public class SubjectDetailActivity extends AppCompatActivity {
     private boolean pendingLowAttendanceCheck = false;
     private AttendanceRecordAdapter historyAdapter;
     private TimetableEntryAdapter timetableAdapter;
+    private List<SubjectAttendanceEntity> allRecords = Collections.emptyList();
+    private AttendanceStatus activeStatusFilter = null; // null = All
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -90,6 +100,21 @@ public class SubjectDetailActivity extends AppCompatActivity {
         binding.buttonAddPeriod.setOnClickListener(v -> showAddTimetableDialog());
         binding.buttonEditSubject.setOnClickListener(v -> showEditSubjectDialog());
         binding.buttonDeleteSubject.setOnClickListener(v -> confirmDeleteSubject());
+        binding.textOpenPredictor.setOnClickListener(v ->
+                startActivity(new Intent(this, AttendancePredictorActivity.class))
+        );
+        binding.chipGroupHistoryFilter.setOnCheckedStateChangeListener((group, checkedIds) -> {
+            if (checkedIds.contains(R.id.chip_att_present)) {
+                activeStatusFilter = AttendanceStatus.PRESENT;
+            } else if (checkedIds.contains(R.id.chip_att_absent)) {
+                activeStatusFilter = AttendanceStatus.ABSENT;
+            } else if (checkedIds.contains(R.id.chip_att_cancelled)) {
+                activeStatusFilter = AttendanceStatus.CANCELLED;
+            } else {
+                activeStatusFilter = null;
+            }
+            renderFilteredHistory();
+        });
 
         repository.observeSubjectById(subjectId).observe(this, subject -> {
             if (subject == null) {
@@ -102,7 +127,8 @@ public class SubjectDetailActivity extends AppCompatActivity {
                 if (subject.totalClasses > 0) {
                     int absent = Math.max(0, subject.totalClasses - subject.attendedClasses);
                     double pct = AttendanceCalculator.calculatePercentage(subject.attendedClasses, absent);
-                    if (pct < 75.0) {
+                    int targetPct = AttendancePreferences.getTargetPercent(this);
+                    if (pct < targetPct) {
                         CampusNotificationHelper.notifyLowAttendance(
                                 this, subject.id, subject.name, pct
                         );
@@ -112,10 +138,8 @@ public class SubjectDetailActivity extends AppCompatActivity {
         });
 
         repository.observeAttendanceForSubject(subjectId).observe(this, records -> {
-            historyAdapter.submitList(records);
-            boolean empty = records == null || records.isEmpty();
-            binding.recyclerAttendanceHistory.setVisibility(empty ? View.GONE : View.VISIBLE);
-            binding.textAttendanceEmpty.setVisibility(empty ? View.VISIBLE : View.GONE);
+            allRecords = records != null ? records : Collections.emptyList();
+            renderFilteredHistory();
         });
 
         repository.observeTimetableForSubject(subjectId).observe(this, entries -> {
@@ -126,9 +150,38 @@ public class SubjectDetailActivity extends AppCompatActivity {
         });
     }
 
+    private void renderFilteredHistory() {
+        List<SubjectAttendanceEntity> filtered;
+        if (activeStatusFilter == null) {
+            filtered = allRecords;
+        } else {
+            filtered = new ArrayList<>();
+            for (SubjectAttendanceEntity r : allRecords) {
+                if (r.status == activeStatusFilter) {
+                    filtered.add(r);
+                }
+            }
+        }
+        historyAdapter.submitList(filtered);
+        boolean empty = filtered.isEmpty();
+        binding.recyclerAttendanceHistory.setVisibility(empty ? View.GONE : View.VISIBLE);
+        binding.textAttendanceEmpty.setVisibility(empty ? View.VISIBLE : View.GONE);
+        if (empty) {
+            binding.textAttendanceEmpty.setText(
+                    allRecords.isEmpty()
+                            ? R.string.subject_detail_history_empty
+                            : R.string.attendance_filter_empty
+            );
+        }
+    }
+
     private void renderSubject(SubjectEntity subject) {
         binding.toolbar.setTitle(subject.name);
         binding.toolbar.setSubtitle(subject.code);
+
+        int targetPct = AttendancePreferences.getTargetPercent(this);
+        double targetDecimal = targetPct / 100.0;
+        binding.textDetailTargetBadge.setText(getString(R.string.subject_detail_target_format, targetPct));
 
         int present = subject.attendedClasses;
         int total = subject.totalClasses;
@@ -139,13 +192,15 @@ public class SubjectDetailActivity extends AppCompatActivity {
                 this,
                 total == 0
                         ? R.color.status_neutral
-                        : (pct >= 75.0 ? R.color.status_positive : R.color.status_warning)
+                        : (pct >= targetPct ? R.color.status_positive : R.color.status_warning)
         );
 
-        binding.textDetailPercentage.setText(String.format(Locale.US, "%.1f%%", pct));
+        binding.textDetailPercentage.setText(
+                total > 0 ? String.format(Locale.US, "%.1f%%", pct) : getString(R.string.home_time_dash)
+        );
         binding.textDetailPercentage.setTextColor(accentColor);
-        binding.progressDetail.setProgress((int) Math.round(pct));
         binding.progressDetail.setIndicatorColor(accentColor);
+        AnimationUtils.animateProgress(binding.progressDetail, total > 0 ? (int) Math.round(pct) : 0);
 
         binding.textDetailTotal.setText(String.valueOf(total));
         binding.textDetailPresent.setText(String.valueOf(present));
@@ -153,19 +208,21 @@ public class SubjectDetailActivity extends AppCompatActivity {
 
         if (total == 0) {
             binding.textDetailProjection.setText(R.string.subject_detail_no_classes);
-        } else if (pct >= 75.0) {
-            int canMiss = AttendanceCalculator.calculateClassesCanMiss(present, absent, DEFAULT_TARGET);
+        } else if (pct >= targetPct) {
+            int canMiss = AttendanceCalculator.calculateClassesCanMiss(present, absent, targetDecimal);
             if (canMiss > 0) {
                 binding.textDetailProjection.setText(
-                        getString(R.string.subject_detail_can_miss_format, canMiss)
+                        getString(R.string.subject_detail_can_miss_target_format, canMiss, targetPct)
                 );
             } else {
-                binding.textDetailProjection.setText(R.string.subject_detail_can_miss_zero);
+                binding.textDetailProjection.setText(
+                        getString(R.string.subject_detail_can_miss_zero_target_format, targetPct)
+                );
             }
         } else {
-            int needed = AttendanceCalculator.calculateClassesNeeded(present, absent, DEFAULT_TARGET);
+            int needed = AttendanceCalculator.calculateClassesNeeded(present, absent, targetDecimal);
             binding.textDetailProjection.setText(
-                    getString(R.string.subject_detail_need_format, Math.max(0, needed))
+                    getString(R.string.subject_detail_need_target_format, Math.max(0, needed), targetPct)
             );
         }
     }

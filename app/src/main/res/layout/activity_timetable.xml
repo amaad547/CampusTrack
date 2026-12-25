@@ -115,9 +115,8 @@
             android:layout_height="0dp"
             android:layout_marginTop="@dimen/spacing_sm"
             android:layout_weight="1"
+            android:background="@color/md_theme_surface"
             android:clipToPadding="false"
-            android:paddingStart="@dimen/screen_padding_horizontal"
-            android:paddingEnd="@dimen/screen_padding_horizontal"
             android:paddingBottom="96dp" />
 
         <LinearLayout

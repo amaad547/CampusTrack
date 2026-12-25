@@ -16,7 +16,7 @@
         android:paddingEnd="@dimen/screen_padding_horizontal"
         android:paddingBottom="@dimen/screen_padding_bottom">
 
-        <!-- Header -->
+        <!-- 1. Compact Header (Greeting + Date + Profile Shortcut) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -30,43 +30,40 @@
                 android:orientation="vertical">
 
                 <TextView
+                    android:id="@+id/text_home_date"
+                    style="@style/TextAppearance.CampusTrack.Caption"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textStyle="bold" />
+
+                <TextView
                     android:id="@+id/text_greeting"
                     style="@style/TextAppearance.CampusTrack.ScreenTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
                     android:text="@string/home_greeting" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_xs"
-                    android:text="@string/home_subtitle"
-                    android:textColor="@color/md_theme_on_surface_variant"
-                    android:textSize="@dimen/text_body" />
             </LinearLayout>
 
-            <TextView
-                android:id="@+id/text_home_badge"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_pill_badge"
-                android:paddingStart="@dimen/spacing_md"
-                android:paddingTop="@dimen/spacing_xs"
-                android:paddingEnd="@dimen/spacing_md"
-                android:paddingBottom="@dimen/spacing_xs"
-                android:text="@string/campus_status_unknown"
-                android:textColor="@color/md_theme_on_primary_container"
-                android:textSize="@dimen/text_caption"
-                android:textStyle="bold"
-                android:visibility="gone" />
+            <ImageButton
+                android:id="@+id/button_profile_shortcut"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_icon_circle"
+                android:backgroundTint="@color/md_theme_surface"
+                android:contentDescription="@string/content_desc_profile"
+                android:foreground="?attr/selectableItemBackgroundBorderless"
+                android:padding="10dp"
+                android:src="@drawable/ic_person"
+                app:tint="@color/md_theme_on_surface" />
         </LinearLayout>
 
-        <!-- Hero Campus Status Card -->
+        <!-- 2. Primary Attendance Overview -->
         <com.google.android.material.card.MaterialCardView
             style="@style/Widget.CampusTrack.HeroCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_xl">
+            android:layout_marginTop="@dimen/spacing_lg">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -84,244 +81,56 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="@string/campus_status_label"
+                        android:text="@string/home_overall_attendance_title"
                         android:textColor="@color/md_theme_on_surface_variant"
                         android:textSize="@dimen/text_body_sm"
-                        android:textStyle="bold" />
-
-                    <LinearLayout
-                        android:id="@+id/layout_status_pill"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:background="@drawable/bg_pill_badge"
-                        android:backgroundTint="@color/status_neutral_container"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:paddingStart="@dimen/spacing_md"
-                        android:paddingTop="@dimen/spacing_xs"
-                        android:paddingEnd="@dimen/spacing_md"
-                        android:paddingBottom="@dimen/spacing_xs">
-
-                        <View
-                            android:id="@+id/view_status_dot"
-                            android:layout_width="@dimen/status_dot_size"
-                            android:layout_height="@dimen/status_dot_size"
-                            android:background="@drawable/bg_status_dot"
-                            android:backgroundTint="@color/status_neutral" />
-
-                        <TextView
-                            android:id="@+id/text_campus_status"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="@dimen/spacing_sm"
-                            android:text="@string/campus_status_unknown"
-                            android:textColor="@color/status_neutral"
-                            android:textSize="@dimen/text_caption"
-                            android:textStyle="bold" />
-                    </LinearLayout>
-                </LinearLayout>
-
-                <TextView
-                    android:id="@+id/text_campus_name"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_sm"
-                    android:text="@string/home_no_campus_configured"
-                    android:textColor="@color/md_theme_on_surface"
-                    android:textSize="@dimen/text_title_md"
-                    android:textStyle="bold" />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_lg"
-                    android:baselineAligned="false"
-                    android:orientation="horizontal">
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            style="@style/TextAppearance.CampusTrack.Caption"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/home_entry_label" />
-
-                        <TextView
-                            android:id="@+id/text_home_entry"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/spacing_xs"
-                            android:text="@string/home_time_dash"
-                            android:textColor="@color/md_theme_on_surface"
-                            android:textSize="@dimen/text_body_lg"
-                            android:textStyle="bold" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            style="@style/TextAppearance.CampusTrack.Caption"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/home_exit_label" />
-
-                        <TextView
-                            android:id="@+id/text_home_exit"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/spacing_xs"
-                            android:text="@string/home_time_dash"
-                            android:textColor="@color/md_theme_on_surface"
-                            android:textSize="@dimen/text_body_lg"
-                            android:textStyle="bold" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            style="@style/TextAppearance.CampusTrack.Caption"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/home_duration_label" />
-
-                        <TextView
-                            android:id="@+id/text_home_duration"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/spacing_xs"
-                            android:text="@string/home_time_dash"
-                            android:textColor="@color/md_theme_primary"
-                            android:textSize="@dimen/text_body_lg"
-                            android:textStyle="bold" />
-                    </LinearLayout>
-                </LinearLayout>
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="@dimen/divider_height"
-                    android:layout_marginTop="@dimen/spacing_lg"
-                    android:background="@color/md_theme_outline_subtle" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_md"
-                    android:text="@string/campus_status_disclaimer"
-                    android:textColor="@color/md_theme_on_surface_variant"
-                    android:textSize="@dimen/text_caption" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- Summary Metrics Row -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_md"
-            android:baselineAligned="false"
-            android:orientation="horizontal">
-
-            <com.google.android.material.card.MaterialCardView
-                style="@style/Widget.CampusTrack.Card"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="@dimen/spacing_sm"
-                android:layout_weight="1">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="@dimen/spacing_lg">
-
-                    <TextView
-                        style="@style/TextAppearance.CampusTrack.Caption"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/home_overall_attendance_title" />
-
-                    <TextView
-                        android:id="@+id/text_home_overall_attendance"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/spacing_xs"
-                        android:text="@string/home_time_dash"
-                        android:textColor="@color/md_theme_on_surface"
-                        android:textSize="@dimen/text_headline"
                         android:textStyle="bold" />
 
                     <TextView
                         android:id="@+id/text_home_overall_target"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/spacing_xs"
+                        android:background="@drawable/bg_pill_badge"
+                        android:backgroundTint="@color/status_neutral_container"
+                        android:paddingStart="@dimen/spacing_md"
+                        android:paddingTop="@dimen/spacing_xs"
+                        android:paddingEnd="@dimen/spacing_md"
+                        android:paddingBottom="@dimen/spacing_xs"
                         android:text="@string/home_no_subjects_yet"
                         android:textColor="@color/md_theme_on_surface_variant"
                         android:textSize="@dimen/text_caption"
                         android:textStyle="bold" />
                 </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
 
-            <com.google.android.material.card.MaterialCardView
-                style="@style/Widget.CampusTrack.Card"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/spacing_sm"
-                android:layout_weight="1">
+                <TextView
+                    android:id="@+id/text_home_overall_attendance"
+                    style="@style/TextAppearance.CampusTrack.Metric"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_xs"
+                    android:text="@string/home_time_dash" />
 
-                <LinearLayout
+                <TextView
+                    android:id="@+id/text_home_attendance_counts"
+                    style="@style/TextAppearance.CampusTrack.Caption"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="@string/home_no_subjects_yet" />
+
+                <com.google.android.material.progressindicator.LinearProgressIndicator
+                    android:id="@+id/progress_home_overall"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="@dimen/spacing_lg">
+                    android:layout_marginTop="@dimen/spacing_md"
+                    android:max="100"
+                    app:trackColor="@color/chart_track"
+                    app:trackCornerRadius="@dimen/radius_pill"
+                    app:trackThickness="8dp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
-                    <TextView
-                        style="@style/TextAppearance.CampusTrack.Caption"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/home_attendance_today_title" />
-
-                    <TextView
-                        android:id="@+id/text_home_visits_today"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/spacing_xs"
-                        android:text="@string/home_time_dash"
-                        android:textColor="@color/md_theme_on_surface"
-                        android:textSize="@dimen/text_title_md"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/text_home_session_state"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/spacing_xs"
-                        android:text="@string/campus_status_unknown"
-                        android:textColor="@color/md_theme_on_surface_variant"
-                        android:textSize="@dimen/text_caption" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-        </LinearLayout>
-
-        <!-- Quick Actions -->
-        <TextView
-            style="@style/TextAppearance.CampusTrack.SectionTitle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_2xl"
-            android:text="@string/home_quick_actions" />
-
+        <!-- 3. Quick Actions (Predictor, Timetable, Calendar) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -330,11 +139,11 @@
             android:orientation="horizontal">
 
             <com.google.android.material.card.MaterialCardView
-                android:id="@+id/card_action_attendance"
-                style="@style/Widget.CampusTrack.Card"
+                android:id="@+id/card_quick_predictor"
+                style="@style/Widget.CampusTrack.QuickAccessCard"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="@dimen/spacing_sm"
+                android:layout_marginEnd="@dimen/spacing_xs"
                 android:layout_weight="1"
                 android:clickable="true"
                 android:focusable="true">
@@ -342,51 +151,35 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:minHeight="@dimen/min_touch_target"
-                    android:orientation="horizontal"
-                    android:padding="@dimen/spacing_lg">
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:padding="@dimen/spacing_md">
 
                     <ImageView
-                        android:layout_width="@dimen/icon_container_sm"
-                        android:layout_height="@dimen/icon_container_sm"
-                        android:background="@drawable/bg_icon_circle"
-                        android:backgroundTint="@color/md_theme_primary_container"
+                        android:layout_width="@dimen/icon_sm"
+                        android:layout_height="@dimen/icon_sm"
                         android:contentDescription="@string/content_desc_icon"
-                        android:padding="@dimen/spacing_sm"
-                        android:src="@drawable/ic_check_circle"
+                        android:src="@drawable/ic_nav_analytics"
                         app:tint="@color/md_theme_primary" />
 
-                    <LinearLayout
-                        android:layout_width="0dp"
+                    <TextView
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/spacing_md"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/action_mark_attendance"
-                            android:textColor="@color/md_theme_on_surface"
-                            android:textSize="@dimen/text_body_sm"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            style="@style/TextAppearance.CampusTrack.Caption"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/action_mark_attendance_sub" />
-                    </LinearLayout>
+                        android:layout_marginTop="@dimen/spacing_xs"
+                        android:text="@string/home_quick_access_predictor"
+                        android:textColor="@color/md_theme_on_surface"
+                        android:textSize="@dimen/text_caption"
+                        android:textStyle="bold" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
             <com.google.android.material.card.MaterialCardView
-                android:id="@+id/card_action_campus_setup"
-                style="@style/Widget.CampusTrack.Card"
+                android:id="@+id/card_quick_timetable"
+                style="@style/Widget.CampusTrack.QuickAccessCard"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/spacing_sm"
+                android:layout_marginStart="@dimen/spacing_xs"
+                android:layout_marginEnd="@dimen/spacing_xs"
                 android:layout_weight="1"
                 android:clickable="true"
                 android:focusable="true">
@@ -394,51 +187,69 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:minHeight="@dimen/min_touch_target"
-                    android:orientation="horizontal"
-                    android:padding="@dimen/spacing_lg">
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:padding="@dimen/spacing_md">
 
                     <ImageView
-                        android:layout_width="@dimen/icon_container_sm"
-                        android:layout_height="@dimen/icon_container_sm"
-                        android:background="@drawable/bg_icon_circle"
-                        android:backgroundTint="@color/md_theme_secondary_container"
+                        android:layout_width="@dimen/icon_sm"
+                        android:layout_height="@dimen/icon_sm"
                         android:contentDescription="@string/content_desc_icon"
-                        android:padding="@dimen/spacing_sm"
-                        android:src="@drawable/ic_location_pin"
-                        app:tint="@color/md_theme_on_secondary_container" />
+                        android:src="@drawable/ic_clock"
+                        app:tint="@color/md_theme_primary" />
 
-                    <LinearLayout
-                        android:layout_width="0dp"
+                    <TextView
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/spacing_md"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
+                        android:layout_marginTop="@dimen/spacing_xs"
+                        android:text="@string/home_quick_access_timetable"
+                        android:textColor="@color/md_theme_on_surface"
+                        android:textSize="@dimen/text_caption"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/action_campus_setup"
-                            android:textColor="@color/md_theme_on_surface"
-                            android:textSize="@dimen/text_body_sm"
-                            android:textStyle="bold" />
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_quick_calendar"
+                style="@style/Widget.CampusTrack.QuickAccessCard"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/spacing_xs"
+                android:layout_weight="1"
+                android:clickable="true"
+                android:focusable="true">
 
-                        <TextView
-                            style="@style/TextAppearance.CampusTrack.Caption"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/action_campus_setup_sub" />
-                    </LinearLayout>
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:padding="@dimen/spacing_md">
+
+                    <ImageView
+                        android:layout_width="@dimen/icon_sm"
+                        android:layout_height="@dimen/icon_sm"
+                        android:contentDescription="@string/content_desc_icon"
+                        android:src="@drawable/ic_nav_history"
+                        app:tint="@color/md_theme_primary" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_xs"
+                        android:text="@string/home_quick_access_calendar"
+                        android:textColor="@color/md_theme_on_surface"
+                        android:textSize="@dimen/text_caption"
+                        android:textStyle="bold" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
 
-        <!-- Today's Classes Section (Smart Timetable) -->
+        <!-- 4. Today's Classes -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_2xl"
+            android:layout_marginTop="@dimen/spacing_xl"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
@@ -495,20 +306,267 @@
                     android:visibility="gone" />
 
                 <TextView
+                    android:id="@+id/text_home_today_timings"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_sm"
+                    android:lineSpacingExtra="4dp"
+                    android:textColor="@color/md_theme_on_surface_variant"
+                    android:textSize="@dimen/text_body_sm"
+                    android:visibility="gone" />
+
+                <TextView
                     android:id="@+id/text_home_class_counts"
                     style="@style/TextAppearance.CampusTrack.Caption"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_xs"
+                    android:layout_marginTop="@dimen/spacing_sm"
                     android:visibility="gone" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Recent Campus Activity -->
+        <!-- 5. Subject Overview -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_2xl"
+            android:layout_marginTop="@dimen/spacing_xl"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                style="@style/TextAppearance.CampusTrack.SectionTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/home_subject_overview_title" />
+
+            <TextView
+                android:id="@+id/text_view_all_subjects"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:minHeight="@dimen/min_touch_target"
+                android:paddingStart="@dimen/spacing_sm"
+                android:paddingEnd="@dimen/spacing_xs"
+                android:text="@string/home_view_all"
+                android:textColor="@color/md_theme_primary"
+                android:textSize="@dimen/text_body_sm"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/recycler_home_subjects"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:nestedScrollingEnabled="false"
+            android:overScrollMode="never" />
+
+        <TextView
+            android:id="@+id/text_home_subjects_empty"
+            style="@style/TextAppearance.CampusTrack.Caption"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:padding="@dimen/spacing_lg"
+            android:text="@string/home_subject_overview_empty"
+            android:visibility="gone" />
+
+        <!-- 6. Compact Campus Presence Card -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/card_action_campus_setup"
+            style="@style/Widget.CampusTrack.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_xl"
+            android:clickable="true"
+            android:focusable="true">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="@dimen/spacing_lg">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="@dimen/icon_sm"
+                        android:layout_height="@dimen/icon_sm"
+                        android:contentDescription="@string/content_desc_icon"
+                        android:src="@drawable/ic_location_pin"
+                        app:tint="@color/md_theme_on_surface_variant" />
+
+                    <TextView
+                        android:id="@+id/text_campus_name"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/spacing_sm"
+                        android:layout_weight="1"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:text="@string/home_no_campus_configured"
+                        android:textColor="@color/md_theme_on_surface"
+                        android:textSize="@dimen/text_body"
+                        android:textStyle="bold" />
+
+                    <LinearLayout
+                        android:id="@+id/layout_status_pill"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_pill_badge"
+                        android:backgroundTint="@color/status_neutral_container"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingStart="@dimen/spacing_sm"
+                        android:paddingTop="@dimen/spacing_xs"
+                        android:paddingEnd="@dimen/spacing_sm"
+                        android:paddingBottom="@dimen/spacing_xs">
+
+                        <View
+                            android:id="@+id/view_status_dot"
+                            android:layout_width="8dp"
+                            android:layout_height="8dp"
+                            android:background="@drawable/bg_status_dot"
+                            android:backgroundTint="@color/status_neutral" />
+
+                        <TextView
+                            android:id="@+id/text_campus_status"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="6dp"
+                            android:text="@string/campus_status_unknown"
+                            android:textColor="@color/status_neutral"
+                            android:textSize="@dimen/text_caption"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/divider_height"
+                    android:layout_marginTop="@dimen/spacing_md"
+                    android:background="@color/md_theme_outline_subtle" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_md"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/TextAppearance.CampusTrack.Caption"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/home_entry_label" />
+
+                        <TextView
+                            android:id="@+id/text_home_entry"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="@string/home_time_dash"
+                            android:textColor="@color/md_theme_on_surface"
+                            android:textSize="@dimen/text_body_sm"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/TextAppearance.CampusTrack.Caption"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/home_exit_label" />
+
+                        <TextView
+                            android:id="@+id/text_home_exit"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="@string/home_time_dash"
+                            android:textColor="@color/md_theme_on_surface"
+                            android:textSize="@dimen/text_body_sm"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/TextAppearance.CampusTrack.Caption"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/home_duration_label" />
+
+                        <TextView
+                            android:id="@+id/text_home_duration"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="@string/home_time_dash"
+                            android:textColor="@color/md_theme_primary"
+                            android:textSize="@dimen/text_body_sm"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/TextAppearance.CampusTrack.Caption"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/home_attendance_today_title" />
+
+                        <TextView
+                            android:id="@+id/text_home_visits_today"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="@string/home_time_dash"
+                            android:textColor="@color/md_theme_on_surface"
+                            android:textSize="@dimen/text_body_sm"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/text_home_session_state"
+                    style="@style/TextAppearance.CampusTrack.Caption"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_sm"
+                    android:text="@string/campus_status_unknown"
+                    android:visibility="gone" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- 7. Recent Campus Activity -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_xl"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
@@ -523,8 +581,8 @@
                 android:id="@+id/text_view_all_history"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:minHeight="@dimen/min_touch_target"
                 android:gravity="center"
+                android:minHeight="@dimen/min_touch_target"
                 android:paddingStart="@dimen/spacing_sm"
                 android:paddingEnd="@dimen/spacing_xs"
                 android:text="@string/home_view_all"
@@ -537,7 +595,6 @@
             android:id="@+id/recycler_recent_activity"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_xs"
             android:nestedScrollingEnabled="false"
             android:overScrollMode="never" />
 
@@ -546,19 +603,9 @@
             style="@style/TextAppearance.CampusTrack.Caption"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_sm"
             android:gravity="center"
             android:padding="@dimen/spacing_lg"
             android:text="@string/home_no_recent_activity"
             android:visibility="gone" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_lg"
-            android:gravity="center"
-            android:text="@string/home_data_live_notice"
-            android:textColor="@color/md_theme_on_surface_variant"
-            android:textSize="@dimen/text_caption" />
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

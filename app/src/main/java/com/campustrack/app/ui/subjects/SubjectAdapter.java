@@ -11,6 +11,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.campustrack.app.R;
 import com.campustrack.app.data.local.entity.SubjectEntity;
+import com.campustrack.app.data.preferences.AttendancePreferences;
 import com.campustrack.app.databinding.ItemSubjectCardBinding;
 import com.campustrack.app.domain.usecase.AttendanceCalculator;
 
@@ -19,7 +20,8 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Adapter displaying persisted subjects from Room with attendance progress.
+ * Clean separator-based list adapter displaying persisted subjects from Room
+ * with attendance progress against the configured target percentage.
  */
 public class SubjectAdapter extends RecyclerView.Adapter<SubjectAdapter.ViewHolder> {
 
@@ -74,10 +76,11 @@ public class SubjectAdapter extends RecyclerView.Adapter<SubjectAdapter.ViewHold
 
         void bind(SubjectEntity item, @Nullable OnSubjectClickListener listener) {
             Context context = binding.getRoot().getContext();
+            int targetPct = AttendancePreferences.getTargetPercent(context);
             int absent = Math.max(0, item.totalClasses - item.attendedClasses);
             double percent = AttendanceCalculator.calculatePercentage(item.attendedClasses, absent);
             boolean hasClasses = item.totalClasses > 0;
-            boolean onTrack = !hasClasses || percent >= 75.0;
+            boolean onTrack = !hasClasses || percent >= targetPct;
 
             int accentColor = ContextCompat.getColor(
                     context,
@@ -94,17 +97,23 @@ public class SubjectAdapter extends RecyclerView.Adapter<SubjectAdapter.ViewHold
                     ? item.code + " · " + modeTag
                     : modeTag;
             binding.textSubjectCode.setText(subtitle);
-            binding.textSubjectPercentage.setText(String.format(Locale.US, "%.1f%%", percent));
+            binding.textSubjectPercentage.setText(
+                    hasClasses ? String.format(Locale.US, "%.1f%%", percent) : context.getString(R.string.home_time_dash)
+            );
             binding.textSubjectPercentage.setTextColor(accentColor);
 
-            binding.progressSubject.setProgress((int) Math.round(percent));
+            binding.progressSubject.setProgress(hasClasses ? (int) Math.round(percent) : 0);
             binding.progressSubject.setIndicatorColor(accentColor);
 
             binding.textSubjectCounts.setText(
                     context.getString(R.string.subjects_attended_format, item.attendedClasses, item.totalClasses)
             );
 
-            binding.textSubjectStatus.setText(onTrack ? R.string.subjects_on_track : R.string.subjects_below_target);
+            binding.textSubjectStatus.setText(
+                    !hasClasses
+                            ? context.getString(R.string.subject_detail_target_format, targetPct)
+                            : context.getString(onTrack ? R.string.subjects_on_track : R.string.subjects_below_target)
+            );
             binding.textSubjectStatus.setTextColor(accentColor);
 
             binding.getRoot().setOnClickListener(v -> {

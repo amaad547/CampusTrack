@@ -23,9 +23,12 @@ import com.campustrack.app.data.preferences.AttendancePreferences;
 import com.campustrack.app.data.repository.SubjectRepository;
 import com.campustrack.app.databinding.ActivityAttendancePredictorBinding;
 import com.campustrack.app.databinding.DialogPredictionDetailBinding;
+import com.campustrack.app.domain.usecase.AnalyticsCalculator;
+import com.campustrack.app.domain.usecase.AnalyticsCalculator.TrendPoint;
 import com.campustrack.app.domain.usecase.AttendancePredictorEngine;
 import com.campustrack.app.domain.usecase.AttendancePredictorEngine.PredictionResult;
 import com.campustrack.app.domain.usecase.AttendancePredictorEngine.PredictionStatus;
+import com.campustrack.app.ui.common.AnimationUtils;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 
@@ -43,6 +46,9 @@ public class AttendancePredictorActivity extends AppCompatActivity {
     private PredictorSubjectAdapter adapter;
     private List<SubjectEntity> currentSubjects = new ArrayList<>();
     private int targetPercent;
+    private int simAttendCount = 0;
+    private int simMissCount = 0;
+    private static final int MAX_SIM_CLASSES = 30;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -68,6 +74,35 @@ public class AttendancePredictorActivity extends AppCompatActivity {
         binding.recyclerPredictorSubjects.setAdapter(adapter);
 
         binding.buttonChangeTarget.setOnClickListener(v -> showTargetDialog());
+        binding.buttonAttendMinus.setOnClickListener(v -> {
+            if (simAttendCount > 0) {
+                simAttendCount--;
+                renderScenario();
+            }
+        });
+        binding.buttonAttendPlus.setOnClickListener(v -> {
+            if (simAttendCount < MAX_SIM_CLASSES) {
+                simAttendCount++;
+                renderScenario();
+            }
+        });
+        binding.buttonMissMinus.setOnClickListener(v -> {
+            if (simMissCount > 0) {
+                simMissCount--;
+                renderScenario();
+            }
+        });
+        binding.buttonMissPlus.setOnClickListener(v -> {
+            if (simMissCount < MAX_SIM_CLASSES) {
+                simMissCount++;
+                renderScenario();
+            }
+        });
+        binding.buttonScenarioReset.setOnClickListener(v -> {
+            simAttendCount = 0;
+            simMissCount = 0;
+            renderScenario();
+        });
 
         new SubjectRepository(this).observeActiveSubjects().observe(this, subjects -> {
             currentSubjects = subjects != null ? subjects : new ArrayList<>();
@@ -111,14 +146,46 @@ public class AttendancePredictorActivity extends AppCompatActivity {
 
         int color = ContextCompat.getColor(this, indicatorColorRes);
         binding.textOverallPercent.setTextColor(color);
-        binding.progressOverallPredictor.setProgress((int) Math.round(overall.currentPercentage));
+        AnimationUtils.animateProgress(
+                binding.progressOverallPredictor,
+                (int) Math.round(overall.currentPercentage)
+        );
         binding.progressOverallPredictor.setIndicatorColor(color);
         binding.textOverallMessage.setText(message);
+
+        renderScenario();
 
         adapter.submit(currentSubjects, targetPercent);
         boolean empty = currentSubjects.isEmpty();
         binding.recyclerPredictorSubjects.setVisibility(empty ? View.GONE : View.VISIBLE);
         binding.textPredictorEmpty.setVisibility(empty ? View.VISIBLE : View.GONE);
+    }
+
+    private void renderScenario() {
+        binding.textAttendCount.setText(String.valueOf(simAttendCount));
+        binding.textMissCount.setText(String.valueOf(simMissCount));
+
+        PredictionResult overall = AttendancePredictorEngine.predictOverall(currentSubjects, targetPercent);
+        List<TrendPoint> curve = AnalyticsCalculator.computePredictionCurve(
+                overall.present, overall.totalConducted, simAttendCount, simMissCount
+        );
+        boolean empty = curve.isEmpty();
+        binding.viewPredictionChart.setVisibility(empty ? View.GONE : View.VISIBLE);
+        binding.textScenarioResult.setVisibility(empty ? View.GONE : View.VISIBLE);
+        binding.textScenarioEmpty.setVisibility(empty ? View.VISIBLE : View.GONE);
+        if (!empty) {
+            TrendPoint last = curve.get(curve.size() - 1);
+            int projTotal = last.presentCount + last.absentCount;
+            binding.textScenarioResult.setText(getString(
+                    R.string.predictor_scenario_result_format,
+                    simAttendCount, simMissCount, last.percentage, last.presentCount, projTotal
+            ));
+            binding.textScenarioResult.setTextColor(ContextCompat.getColor(
+                    this,
+                    last.percentage >= targetPercent ? R.color.status_positive : R.color.status_danger
+            ));
+            binding.viewPredictionChart.setData(curve, targetPercent);
+        }
     }
 
     private void showDetailDialog(SubjectEntity subject, PredictionResult r) {

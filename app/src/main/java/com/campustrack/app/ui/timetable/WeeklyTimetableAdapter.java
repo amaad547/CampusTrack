@@ -123,41 +123,35 @@ public class WeeklyTimetableAdapter extends RecyclerView.Adapter<RecyclerView.Vi
             int statusRes;
             int fgColor;
             int bgColor;
-            int strokeWidthPx;
-            int strokeColor;
+            int rowBgColor;
 
             if (slot.status == SlotStatus.ONGOING) {
                 statusRes = R.string.timetable_status_now;
                 fgColor = ContextCompat.getColor(context, R.color.status_positive);
                 bgColor = ContextCompat.getColor(context, R.color.status_positive_container);
-                strokeWidthPx = (int) (1.5f * context.getResources().getDisplayMetrics().density);
-                strokeColor = fgColor;
+                rowBgColor = bgColor;
             } else if (slot.status == SlotStatus.UPCOMING) {
                 statusRes = R.string.timetable_status_upcoming;
                 fgColor = ContextCompat.getColor(context, R.color.md_theme_primary);
                 bgColor = ContextCompat.getColor(context, R.color.md_theme_primary_container);
-                strokeWidthPx = (int) (1f * context.getResources().getDisplayMetrics().density);
-                strokeColor = ContextCompat.getColor(context, R.color.md_theme_outline_subtle);
+                rowBgColor = ContextCompat.getColor(context, R.color.md_theme_surface);
             } else if (slot.status == SlotStatus.ENDED) {
                 statusRes = R.string.timetable_status_ended;
                 fgColor = ContextCompat.getColor(context, R.color.status_neutral);
                 bgColor = ContextCompat.getColor(context, R.color.status_neutral_container);
-                strokeWidthPx = (int) (1f * context.getResources().getDisplayMetrics().density);
-                strokeColor = ContextCompat.getColor(context, R.color.md_theme_outline_subtle);
+                rowBgColor = ContextCompat.getColor(context, R.color.md_theme_surface);
             } else {
                 statusRes = R.string.timetable_status_scheduled;
                 fgColor = ContextCompat.getColor(context, R.color.md_theme_secondary);
                 bgColor = ContextCompat.getColor(context, R.color.md_theme_secondary_container);
-                strokeWidthPx = (int) (1f * context.getResources().getDisplayMetrics().density);
-                strokeColor = ContextCompat.getColor(context, R.color.md_theme_outline_subtle);
+                rowBgColor = ContextCompat.getColor(context, R.color.md_theme_surface);
             }
 
             binding.textSlotStatus.setText(statusRes);
             binding.textSlotStatus.setTextColor(fgColor);
             binding.textSlotStatus.setBackgroundTintList(ColorStateList.valueOf(bgColor));
             binding.viewSlotAccent.setBackgroundColor(fgColor);
-            binding.cardScheduleRoot.setStrokeWidth(strokeWidthPx);
-            binding.cardScheduleRoot.setStrokeColor(strokeColor);
+            binding.cardScheduleRoot.setBackgroundColor(rowBgColor);
 
             binding.textSlotOverlap.setVisibility(slot.hasOverlapConflict ? View.VISIBLE : View.GONE);
 

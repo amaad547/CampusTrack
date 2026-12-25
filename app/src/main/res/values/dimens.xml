@@ -38,6 +38,9 @@
     <!-- Progress & charts -->
     <dimen name="progress_track_height">6dp</dimen>
     <dimen name="chart_height">168dp</dimen>
+    <dimen name="chart_height_lg">196dp</dimen>
+    <dimen name="chart_donut_size">156dp</dimen>
+    <dimen name="chart_bar_row_height">36dp</dimen>
 
     <!-- Typography -->
     <dimen name="text_caption">12sp</dimen>

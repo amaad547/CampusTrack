@@ -1,22 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/card_schedule_root"
-    style="@style/Widget.CampusTrack.Card"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="@dimen/spacing_sm">
+    android:background="@color/md_theme_surface"
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="?attr/selectableItemBackground"
+    android:orientation="vertical">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:padding="@dimen/spacing_md">
+        android:paddingStart="@dimen/spacing_lg"
+        android:paddingTop="@dimen/spacing_md"
+        android:paddingEnd="@dimen/spacing_xs"
+        android:paddingBottom="@dimen/spacing_md">
 
-        <!-- Time column -->
+        <!-- Chronological time column -->
         <LinearLayout
-            android:layout_width="64dp"
+            android:layout_width="58dp"
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
@@ -32,17 +38,19 @@
                 android:id="@+id/text_slot_end"
                 style="@style/TextAppearance.CampusTrack.Caption"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content" />
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp" />
         </LinearLayout>
 
         <View
             android:id="@+id/view_slot_accent"
             android:layout_width="3dp"
-            android:layout_height="40dp"
+            android:layout_height="44dp"
+            android:layout_marginStart="@dimen/spacing_xs"
             android:layout_marginEnd="@dimen/spacing_md"
             android:background="@color/md_theme_primary" />
 
-        <!-- Subject + meta -->
+        <!-- Subject + room + status metadata -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -111,4 +119,10 @@
             android:src="@drawable/ic_delete"
             app:tint="@color/md_theme_on_surface_variant" />
     </LinearLayout>
-</com.google.android.material.card.MaterialCardView>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/divider_height"
+        android:layout_marginStart="@dimen/spacing_lg"
+        android:background="@color/md_theme_outline_subtle" />
+</LinearLayout>

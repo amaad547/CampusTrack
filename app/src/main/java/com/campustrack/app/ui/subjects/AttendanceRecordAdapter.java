@@ -89,27 +89,24 @@ public class AttendanceRecordAdapter extends RecyclerView.Adapter<AttendanceReco
             binding.textRecordDate.setText(dateText);
 
             StringBuilder meta = new StringBuilder();
+            if (record.manuallyEdited) {
+                meta.append(context.getString(R.string.attendance_source_corrected));
+                if (record.originalSource == EventSource.AUTO_GEOFENCE) {
+                    meta.append(" (was auto)");
+                }
+            } else if (record.source == EventSource.AUTO_GEOFENCE) {
+                meta.append(context.getString(R.string.attendance_source_auto));
+            } else {
+                meta.append(context.getString(R.string.attendance_source_manual));
+            }
             if (record.notes != null && !record.notes.trim().isEmpty()) {
-                meta.append(record.notes.trim());
+                meta.append(" · ").append(record.notes.trim());
             }
             if (record.correctionReason != null && !record.correctionReason.trim().isEmpty()) {
-                if (meta.length() > 0) {
-                    meta.append(" · ");
-                }
-                meta.append("Reason: ").append(record.correctionReason.trim());
+                meta.append(" · Reason: ").append(record.correctionReason.trim());
             }
-            if (record.manuallyEdited && record.originalSource == EventSource.AUTO_GEOFENCE) {
-                if (meta.length() > 0) {
-                    meta.append(" · ");
-                }
-                meta.append("Originally auto-marked");
-            }
-            if (meta.length() > 0) {
-                binding.textRecordNotes.setText(meta.toString());
-                binding.textRecordNotes.setVisibility(View.VISIBLE);
-            } else {
-                binding.textRecordNotes.setVisibility(View.GONE);
-            }
+            binding.textRecordNotes.setText(meta.toString());
+            binding.textRecordNotes.setVisibility(View.VISIBLE);
 
             int labelRes;
             int fgColor;

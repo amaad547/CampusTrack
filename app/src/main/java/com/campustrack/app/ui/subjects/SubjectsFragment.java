@@ -88,6 +88,9 @@ public class SubjectsFragment extends Fragment {
         binding.cardTodayTimetable.setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), TimetableActivity.class))
         );
+        binding.buttonSubjectsTimetable.setOnClickListener(v ->
+                startActivity(new Intent(requireContext(), TimetableActivity.class))
+        );
     }
 
     private void renderTodayTimetable() {

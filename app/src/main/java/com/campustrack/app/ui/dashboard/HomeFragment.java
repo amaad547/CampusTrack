@@ -21,6 +21,7 @@ import com.campustrack.app.R;
 import com.campustrack.app.data.local.entity.CampusSessionEntity;
 import com.campustrack.app.data.local.entity.SubjectEntity;
 import com.campustrack.app.data.local.entity.TimetableEntryEntity;
+import com.campustrack.app.data.preferences.AttendancePreferences;
 import com.campustrack.app.data.preferences.GeofencePreferences;
 import com.campustrack.app.databinding.FragmentHomeBinding;
 import com.campustrack.app.domain.model.SessionStatus;
@@ -30,9 +31,14 @@ import com.campustrack.app.domain.usecase.CampusSessionEngine.DailySummary;
 import com.campustrack.app.domain.usecase.ProfileValidator;
 import com.campustrack.app.domain.usecase.SmartTimetableEngine;
 import com.campustrack.app.domain.usecase.SmartTimetableEngine.DaySummary;
+import com.campustrack.app.ui.calendar.AttendanceCalendarActivity;
 import com.campustrack.app.ui.campus.CampusSetupActivity;
+import com.campustrack.app.ui.common.AnimationUtils;
 import com.campustrack.app.ui.common.SamplePreviewData;
 import com.campustrack.app.ui.common.SamplePreviewData.CampusSessionItem;
+import com.campustrack.app.ui.predictor.AttendancePredictorActivity;
+import com.campustrack.app.ui.subjects.SubjectAdapter;
+import com.campustrack.app.ui.subjects.SubjectDetailActivity;
 import com.campustrack.app.ui.timetable.TimetableActivity;
 
 import java.text.SimpleDateFormat;
@@ -46,13 +52,17 @@ import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Home Dashboard displaying live Room campus session data and attendance totals.
- * Never fabricates missing timestamps, durations, or attendance records.
+ * Home Dashboard displaying personalized header, overall attendance overview,
+ * quick actions, today's classes, subject overview, compact campus presence,
+ * and recent campus activity.
  */
 public class HomeFragment extends Fragment {
 
+    private static final int MAX_OVERVIEW_SUBJECTS = 4;
+
     private FragmentHomeBinding binding;
     private DashboardViewModel viewModel;
+    private SubjectAdapter subjectAdapter;
     private final Map<Long, String> subjectNamesById = new HashMap<>();
     private List<TimetableEntryEntity> todayEntries = new ArrayList<>();
     private final Handler clockHandler = new Handler(Looper.getMainLooper());
@@ -79,19 +89,45 @@ public class HomeFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
+        SimpleDateFormat headerDateFmt = new SimpleDateFormat("EEEE, d MMM", Locale.getDefault());
+        binding.textHomeDate.setText(headerDateFmt.format(new Date()));
+
         viewModel = new ViewModelProvider(this).get(DashboardViewModel.class);
         binding.recyclerRecentActivity.setLayoutManager(new LinearLayoutManager(requireContext()));
 
-        binding.cardActionAttendance.setOnClickListener(v -> navigateTo(R.id.nav_subjects));
+        subjectAdapter = new SubjectAdapter();
+        subjectAdapter.setOnSubjectClickListener(subject -> {
+            Intent intent = new Intent(requireContext(), SubjectDetailActivity.class);
+            intent.putExtra(SubjectDetailActivity.EXTRA_SUBJECT_ID, subject.id);
+            startActivity(intent);
+        });
+        binding.recyclerHomeSubjects.setLayoutManager(new LinearLayoutManager(requireContext()));
+        binding.recyclerHomeSubjects.setAdapter(subjectAdapter);
+
+        binding.buttonProfileShortcut.setOnClickListener(v -> {
+            if (getActivity() instanceof MainActivity) {
+                ((MainActivity) getActivity()).openProfileSettings();
+            }
+        });
         binding.cardActionCampusSetup.setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), CampusSetupActivity.class))
         );
         binding.textViewAllHistory.setOnClickListener(v -> navigateTo(R.id.nav_history));
+        binding.textViewAllSubjects.setOnClickListener(v -> navigateTo(R.id.nav_subjects));
         binding.textViewTimetable.setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), TimetableActivity.class))
         );
         binding.cardTodayClasses.setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), TimetableActivity.class))
+        );
+        binding.cardQuickTimetable.setOnClickListener(v ->
+                startActivity(new Intent(requireContext(), TimetableActivity.class))
+        );
+        binding.cardQuickCalendar.setOnClickListener(v ->
+                startActivity(new Intent(requireContext(), AttendanceCalendarActivity.class))
+        );
+        binding.cardQuickPredictor.setOnClickListener(v ->
+                startActivity(new Intent(requireContext(), AttendancePredictorActivity.class))
         );
 
         viewModel.getActiveLocation().observe(getViewLifecycleOwner(), location -> {
@@ -111,6 +147,7 @@ public class HomeFragment extends Fragment {
                 }
             }
             renderAttendanceSummary(subjects);
+            renderSubjectOverview(subjects);
             renderTodayClasses();
         });
         viewModel.getTodayTimetable().observe(getViewLifecycleOwner(), entries -> {
@@ -130,6 +167,18 @@ public class HomeFragment extends Fragment {
         });
     }
 
+    private void renderSubjectOverview(List<SubjectEntity> subjects) {
+        if (subjects == null || subjects.isEmpty()) {
+            binding.recyclerHomeSubjects.setVisibility(View.GONE);
+            binding.textHomeSubjectsEmpty.setVisibility(View.VISIBLE);
+            return;
+        }
+        int limit = Math.min(MAX_OVERVIEW_SUBJECTS, subjects.size());
+        subjectAdapter.submitList(new ArrayList<>(subjects.subList(0, limit)));
+        binding.recyclerHomeSubjects.setVisibility(View.VISIBLE);
+        binding.textHomeSubjectsEmpty.setVisibility(View.GONE);
+    }
+
     private void renderSessions(List<CampusSessionEntity> sessions) {
         long now = System.currentTimeMillis();
         Calendar cal = Calendar.getInstance();
@@ -146,7 +195,6 @@ public class HomeFragment extends Fragment {
         SimpleDateFormat dateFmt = new SimpleDateFormat("dd MMM", Locale.getDefault());
         SimpleDateFormat dayFmt = new SimpleDateFormat("EEE", Locale.getDefault());
 
-        // Campus status pill
         String prefStatus = GeofencePreferences.getCampusStatus(requireContext());
         if (summary.hasActiveSession || GeofencePreferences.STATUS_INSIDE.equals(prefStatus)) {
             setStatusPill(R.string.campus_status_inside, R.color.status_positive, R.color.status_positive_container);
@@ -156,7 +204,6 @@ public class HomeFragment extends Fragment {
             setStatusPill(R.string.campus_status_unknown, R.color.status_neutral, R.color.status_neutral_container);
         }
 
-        // Last entry & exit
         binding.textHomeEntry.setText(
                 summary.lastEntryTimestamp != null
                         ? timeFmt.format(new Date(summary.lastEntryTimestamp))
@@ -174,7 +221,6 @@ public class HomeFragment extends Fragment {
             binding.textHomeExit.setTextColor(ContextCompat.getColor(requireContext(), R.color.md_theme_on_surface));
         }
 
-        // Today's duration
         long displayDuration = summary.getTotalDisplayDurationMillis();
         if (displayDuration > 0L) {
             String formatted = formatDuration(displayDuration);
@@ -187,17 +233,9 @@ public class HomeFragment extends Fragment {
             binding.textHomeDuration.setText(R.string.home_time_dash);
         }
 
-        // Visits today & current session status
-        if (summary.visitsToday == 1) {
-            binding.textHomeVisitsToday.setText(R.string.home_visit_today_singular);
-        } else {
-            binding.textHomeVisitsToday.setText(
-                    getString(R.string.home_visits_today_format, summary.visitsToday)
-            );
-        }
+        binding.textHomeVisitsToday.setText(String.valueOf(summary.visitsToday));
         binding.textHomeSessionState.setText(getSessionStatusLabel(summary.currentSessionStatus));
 
-        // Recent activity list (max 3)
         List<CampusSessionItem> recent = new ArrayList<>();
         if (sessions != null) {
             int limit = Math.min(3, sessions.size());
@@ -231,12 +269,13 @@ public class HomeFragment extends Fragment {
     }
 
     private void renderAttendanceSummary(List<SubjectEntity> subjects) {
+        int targetPct = AttendancePreferences.getTargetPercent(requireContext());
         if (subjects == null || subjects.isEmpty()) {
             binding.textHomeOverallAttendance.setText(R.string.home_time_dash);
-            binding.textHomeOverallTarget.setText(R.string.home_no_subjects_yet);
-            binding.textHomeOverallTarget.setTextColor(
-                    ContextCompat.getColor(requireContext(), R.color.md_theme_on_surface_variant)
-            );
+            binding.textHomeAttendanceCounts.setText(R.string.home_no_subjects_yet);
+            binding.progressHomeOverall.setProgress(0);
+            setTargetPill(getString(R.string.analytics_target_badge_format, targetPct),
+                    R.color.md_theme_on_surface_variant, R.color.status_neutral_container);
             return;
         }
 
@@ -250,23 +289,33 @@ public class HomeFragment extends Fragment {
 
         if (totalCounted == 0) {
             binding.textHomeOverallAttendance.setText(R.string.home_time_dash);
-            binding.textHomeOverallTarget.setText(
+            binding.textHomeAttendanceCounts.setText(
                     getString(R.string.home_subjects_count_format, subjects.size())
             );
-            binding.textHomeOverallTarget.setTextColor(
-                    ContextCompat.getColor(requireContext(), R.color.md_theme_on_surface_variant)
-            );
+            binding.progressHomeOverall.setProgress(0);
+            setTargetPill(getString(R.string.analytics_target_badge_format, targetPct),
+                    R.color.md_theme_on_surface_variant, R.color.status_neutral_container);
             return;
         }
 
         double pct = AttendanceCalculator.calculatePercentage(totalPresent, totalAbsent);
+        boolean onTarget = pct >= targetPct;
         binding.textHomeOverallAttendance.setText(String.format(Locale.US, "%.1f%%", pct));
-        binding.textHomeOverallTarget.setText(R.string.home_overall_attendance_target);
-        binding.textHomeOverallTarget.setTextColor(
-                ContextCompat.getColor(
-                        requireContext(),
-                        pct >= 75.0 ? R.color.status_positive : R.color.status_warning
-                )
+        binding.textHomeAttendanceCounts.setText(
+                getString(R.string.home_attendance_counts_format, totalPresent, totalCounted)
+        );
+        int fgRes = onTarget ? R.color.status_positive : R.color.status_warning;
+        int bgRes = onTarget ? R.color.status_positive_container : R.color.status_warning_container;
+        binding.progressHomeOverall.setIndicatorColor(ContextCompat.getColor(requireContext(), fgRes));
+        AnimationUtils.animateProgress(binding.progressHomeOverall, (int) Math.round(pct));
+        setTargetPill(getString(R.string.analytics_target_badge_format, targetPct), fgRes, bgRes);
+    }
+
+    private void setTargetPill(String text, int fgRes, int bgRes) {
+        binding.textHomeOverallTarget.setText(text);
+        binding.textHomeOverallTarget.setTextColor(ContextCompat.getColor(requireContext(), fgRes));
+        binding.textHomeOverallTarget.setBackgroundTintList(
+                ColorStateList.valueOf(ContextCompat.getColor(requireContext(), bgRes))
         );
     }
 
@@ -318,6 +367,8 @@ public class HomeFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
+        SimpleDateFormat headerDateFmt = new SimpleDateFormat("EEEE, d MMM", Locale.getDefault());
+        binding.textHomeDate.setText(headerDateFmt.format(new Date()));
         renderTodayClasses();
         clockHandler.postDelayed(clockRunnable, 60_000L);
     }
@@ -338,6 +389,7 @@ public class HomeFragment extends Fragment {
                     ContextCompat.getColor(requireContext(), R.color.md_theme_on_surface_variant)
             );
             binding.textHomeNextClass.setVisibility(View.GONE);
+            binding.textHomeTodayTimings.setVisibility(View.GONE);
             binding.textHomeClassCounts.setVisibility(View.GONE);
             return;
         }
@@ -386,6 +438,23 @@ public class HomeFragment extends Fragment {
         } else {
             binding.textHomeNextClass.setVisibility(View.GONE);
         }
+
+        // Compact class timings preview (up to 4 classes)
+        StringBuilder timings = new StringBuilder();
+        int showCount = Math.min(4, todayEntries.size());
+        for (int i = 0; i < showCount; i++) {
+            TimetableEntryEntity e = todayEntries.get(i);
+            String name = subjectNamesById.get(e.subjectId);
+            if (name == null) {
+                name = "Class";
+            }
+            if (i > 0) {
+                timings.append('\n');
+            }
+            timings.append(e.startTime).append(" – ").append(e.endTime).append("  ").append(name);
+        }
+        binding.textHomeTodayTimings.setText(timings.toString());
+        binding.textHomeTodayTimings.setVisibility(View.VISIBLE);
 
         binding.textHomeClassCounts.setText(getString(
                 R.string.timetable_home_counts_format,

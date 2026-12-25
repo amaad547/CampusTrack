@@ -24,8 +24,8 @@
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@color/nav_surface</item>
         <item name="android:windowLightStatusBar">true</item>
-        <item name="android:windowLightNavigationBar">true</item>
         <item name="materialAlertDialogTheme">@style/ThemeOverlay.CampusTrack.AlertDialog</item>
+        <item name="android:windowAnimationStyle">@style/Animation.CampusTrack.Activity</item>
     </style>
 
     <style name="Theme.CampusTrack" parent="Base.Theme.CampusTrack" />

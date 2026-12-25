@@ -106,7 +106,11 @@ public class CalendarDateDetailAdapter extends RecyclerView.Adapter<CalendarDate
                 meta.append(new SimpleDateFormat("hh:mm a", Locale.getDefault())
                         .format(new Date(record.markedTimestamp)));
             }
-            String sourceLabel = (record.source == EventSource.AUTO_GEOFENCE) ? "Automatic" : "Manual";
+            String sourceLabel = context.getString(
+                    record.source == EventSource.AUTO_GEOFENCE
+                            ? R.string.attendance_source_auto
+                            : R.string.attendance_source_manual
+            );
             if (meta.length() > 0) {
                 meta.append(" · ");
             }
@@ -114,9 +118,9 @@ public class CalendarDateDetailAdapter extends RecyclerView.Adapter<CalendarDate
             binding.textDetailMeta.setText(meta.toString());
 
             if (record.manuallyEdited) {
-                StringBuilder corr = new StringBuilder("Manually corrected");
+                StringBuilder corr = new StringBuilder(context.getString(R.string.attendance_source_corrected));
                 if (record.originalSource == EventSource.AUTO_GEOFENCE) {
-                    corr.append(" (originally auto)");
+                    corr.append(" (was auto)");
                 }
                 if (record.correctionReason != null && !record.correctionReason.trim().isEmpty()) {
                     corr.append(" · ").append(record.correctionReason.trim());

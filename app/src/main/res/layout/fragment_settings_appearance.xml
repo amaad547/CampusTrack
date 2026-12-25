@@ -32,7 +32,10 @@
                 android:id="@+id/radio_group_theme"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:padding="@dimen/spacing_md">
+                android:paddingStart="@dimen/spacing_lg"
+                android:paddingTop="@dimen/spacing_xs"
+                android:paddingEnd="@dimen/spacing_lg"
+                android:paddingBottom="@dimen/spacing_xs">
 
                 <com.google.android.material.radiobutton.MaterialRadioButton
                     android:id="@+id/radio_theme_system"
@@ -41,12 +44,22 @@
                     android:minHeight="@dimen/min_touch_target"
                     android:text="@string/settings_theme_system" />
 
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/divider_height"
+                    android:background="@color/md_theme_outline_subtle" />
+
                 <com.google.android.material.radiobutton.MaterialRadioButton
                     android:id="@+id/radio_theme_light"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:minHeight="@dimen/min_touch_target"
                     android:text="@string/settings_theme_light" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/divider_height"
+                    android:background="@color/md_theme_outline_subtle" />
 
                 <com.google.android.material.radiobutton.MaterialRadioButton
                     android:id="@+id/radio_theme_dark"

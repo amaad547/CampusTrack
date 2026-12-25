@@ -31,18 +31,12 @@
                     android:layout_weight="1"
                     android:text="@string/subjects_title" />
 
-                <TextView
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/button_subjects_timetable"
+                    style="@style/Widget.Material3.Button.TextButton"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/bg_pill_badge"
-                    android:paddingStart="@dimen/spacing_md"
-                    android:paddingTop="@dimen/spacing_xs"
-                    android:paddingEnd="@dimen/spacing_md"
-                    android:paddingBottom="@dimen/spacing_xs"
-                    android:text="@string/preview_badge"
-                    android:textColor="@color/md_theme_on_primary_container"
-                    android:textSize="@dimen/text_caption"
-                    android:textStyle="bold" />
+                    android:text="@string/subjects_open_timetable" />
             </LinearLayout>
 
             <TextView
@@ -101,9 +95,8 @@
             android:layout_height="0dp"
             android:layout_marginTop="@dimen/spacing_md"
             android:layout_weight="1"
+            android:background="@color/md_theme_surface"
             android:clipToPadding="false"
-            android:paddingStart="@dimen/screen_padding_horizontal"
-            android:paddingEnd="@dimen/screen_padding_horizontal"
             android:paddingBottom="88dp" />
 
         <LinearLayout

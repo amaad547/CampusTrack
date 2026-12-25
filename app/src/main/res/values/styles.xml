@@ -61,4 +61,29 @@
         <item name="android:textStyle">bold</item>
         <item name="android:textColor">@color/md_theme_on_surface</item>
     </style>
+
+    <style name="Widget.CampusTrack.QuickAccessCard" parent="Widget.CampusTrack.Card">
+        <item name="cardCornerRadius">@dimen/radius_md</item>
+        <item name="cardElevation">0dp</item>
+        <item name="strokeColor">@color/md_theme_outline_subtle</item>
+        <item name="strokeWidth">@dimen/card_stroke_width</item>
+    </style>
+
+    <style name="Widget.CampusTrack.OutlinedButton" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="cornerRadius">@dimen/radius_md</item>
+        <item name="strokeColor">@color/md_theme_outline</item>
+        <item name="android:minHeight">@dimen/min_touch_target</item>
+    </style>
+
+    <style name="Widget.CampusTrack.PrimaryButton" parent="Widget.Material3.Button">
+        <item name="cornerRadius">@dimen/radius_md</item>
+        <item name="android:minHeight">@dimen/min_touch_target</item>
+    </style>
+
+    <style name="Animation.CampusTrack.Activity" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/slide_in_right</item>
+        <item name="android:activityOpenExitAnimation">@anim/slide_out_left</item>
+        <item name="android:activityCloseEnterAnimation">@anim/slide_in_left</item>
+        <item name="android:activityCloseExitAnimation">@anim/slide_out_right</item>
+    </style>
 </resources>
