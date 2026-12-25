@@ -1,233 +1,110 @@
 # Product Requirements Document — CampusTrack
 
-**Status:** Initial draft  
+**Status:** Implemented (Phases 0–8 + post-Phase-8 feature suite; real-device QA pending)  
 **Product:** CampusTrack  
-**Platform:** Android  
+**Developer:** Amaad Hussain  
+**Platform:** Android (Java + XML, offline-first)  
 **Primary user:** One student using their own phone  
 **Product type:** Personal campus-presence and attendance tracker
 
 ## 1. Problem
 
-Students may want a reliable personal record of when they arrive at and leave campus, alongside a separate record of attendance for individual subjects. Maintaining these records manually can be inconvenient.
+Students may want a reliable personal record of when they arrive at and leave campus, alongside a separate record of attendance for individual subjects, a weekly timetable, a monthly attendance calendar, and a way to predict upcoming attendance needs.
 
-CampusTrack aims to reduce the effort of recording campus arrival and departure while keeping academic attendance transparent and editable by the user.
+CampusTrack reduces the effort of tracking campus arrival, departure, and academic attendance while keeping all records local, transparent, and editable by the user.
 
 ## 2. Goals
 
 1. Detect likely campus entry and exit using a user-configured geofence.
 2. Record campus sessions with timestamps and calculated duration.
-3. Maintain subject-wise attendance records.
-4. Calculate overall and subject-wise attendance percentages.
-5. Show how many future classes are needed to reach a target percentage.
-6. Provide a polished interface with light and dark themes.
-7. Work offline for the initial release.
+3. Maintain subject-wise attendance records, including opt-in per-subject Time + Location automatic verification (`ADR-010`).
+4. Provide a weekly Smart Timetable, monthly Attendance Calendar, and Attendance Predictor with configurable target (default 75%, range 1%–100%).
+5. Calculate overall and subject-wise attendance percentages and analytics from live Room records.
+6. Provide a polished, accessible interface with neutral-first Light, Dark, and Follow System themes.
+7. Support local, offline, versioned JSON Backup & Restore via Android SAF.
+8. Work completely offline with no backend, Firebase, or user accounts.
 
 ## 3. Non-goals
 
 - Replacing the college's official attendance system.
 - Bypassing biometric, QR, teacher, or institutional attendance controls.
-- Proving presence inside a classroom.
-- Automatically marking all lectures attended merely because the device is on campus.
+- Proving physical presence inside a classroom.
+- Automatically marking every lecture attended without explicit per-subject opt-in and verified campus presence.
 - Tracking the user continuously or collecting location when tracking is disabled.
-- Cloud accounts, social features, or multi-user administration in the initial release.
+- Cloud accounts, Firebase, social features, or multi-user administration.
 
 ## 4. Core concepts
 
-### 4.1 Campus location
+### 4.1 Student profile & onboarding
 
-A user-configured place represented by a name, latitude, longitude, and geofence radius. The user must be able to review and edit this configuration.
+A local singleton profile (`UserProfileEntity`, `id = 1`) collected once on first launch (`ProfileSetupActivity`):
+- **Required:** Full Name, College Name, Course / Branch, Current Semester.
+- **Optional:** Student ID / Roll Number, Email Address.
+- Displayed and editable from **Settings → Student Profile**.
+- Subtle `"Developed by Amaad Hussain"` credit on `SplashActivity` and full developer/version details in **Settings → About CampusTrack**.
 
-### 4.2 Campus session
+### 4.2 Campus location
+
+A user-configured place represented by a name, latitude, longitude, and geofence radius (50 m–1000 m UI, validated 50 m–2000 m).
+
+### 4.3 Campus session
 
 A best-effort interval with an entry event and, where detected, an exit event.
 
-Suggested statuses:
-- `ACTIVE`: an entry has been recorded and no exit has been recorded.
-- `COMPLETED`: entry and exit have been recorded.
-- `INCOMPLETE`: the session could not be reliably closed.
-- `NEEDS_REVIEW`: event or location evidence is ambiguous.
+Statuses: `ACTIVE`, `COMPLETED`, `INCOMPLETE`, `NEEDS_REVIEW`. Missing exit events never generate fabricated durations.
 
-Do not invent an exit time when an exit event is missed. Allow the user to review and correct an incomplete session.
+### 4.4 Subject attendance
 
-### 4.3 Subject attendance
+An academic attendance record associated with a subject, date, and class occurrence (`PRESENT`, `ABSENT`, `CANCELLED`). Supports:
+- Manual entry and editing with confirmation and optional `correctionReason`.
+- Optional per-subject `autoAttendanceEnabled` (default `false`): marks `PRESENT` only when **both** the current time is within a scheduled class window **and** campus geofence presence is verified.
+- Clear visual distinction: `AUTO PRESENT`, `MANUAL PRESENT`, `MANUAL CORRECTION`, `ABSENT`, `CANCELLED`.
+- Manual corrections always override and block subsequent automatic overwrites.
 
-An academic attendance record associated with a subject and a scheduled class occurrence. The user can mark Present, Absent, or Cancelled where appropriate. Campus geofence events must not create Present records automatically.
+## 5. Functional requirements (Implementation status)
 
-## 5. Functional requirements
-
-### FR-01 — Dashboard
-
-Display:
-- Current campus status: Inside, Outside, or Unknown.
-- Today's campus session information.
-- Entry and exit time, when available.
-- Campus duration, clearly labelled as an estimate if a session is incomplete.
-- Overall subject attendance percentage.
-- Recent activity and useful empty states.
-
-### FR-02 — Campus configuration
-
-Allow the user to:
-- Set or edit college name.
-- Select current location or enter coordinates.
-- Set a configurable radius.
-- View the saved location and radius on a map or location preview.
-- Enable or disable geofence monitoring.
-- Test location availability and permission status.
-
-Require confirmation before replacing a saved campus location.
-
-### FR-03 — Geofence monitoring
-
-Use Android's Geofencing API for entry and exit transitions. Use the Fused Location Provider for an explicit setup/verification flow where appropriate.
-
-Requirements:
-- Register a geofence only after user consent and required permissions.
-- Handle permission denial, approximate location, location services disabled, and background restrictions.
-- Avoid duplicate events and duplicate active sessions.
-- Handle delayed, missing, or out-of-order events safely.
-- Re-register geofences after reboot or app update when appropriate and permitted.
-- Make tracking state visible to the user.
-- Never claim geofence detection is perfectly precise or instantaneous.
-
-### FR-04 — Campus session management
-
-On a valid entry event:
-- Check for an existing active session.
-- Avoid creating duplicate active sessions.
-- Record the event timestamp and available event metadata.
-- Mark ambiguous events for review instead of silently treating them as certain.
-
-On a valid exit event:
-- Close the matching active session if one exists.
-- Calculate duration from recorded timestamps.
-- If no matching session exists, record a reviewable event rather than creating a misleading duration.
-
-Allow the user to edit or delete a session. Preserve an indication that a record was manually edited.
-
-### FR-05 — Subjects and timetable
-
-Allow the user to:
-- Add, edit, archive, and delete subjects.
-- Store subject name and optional subject code.
-- Configure weekly timetable entries and class periods.
-- View upcoming and past scheduled classes.
-
-### FR-06 — Attendance records
-
-Allow the user to mark a scheduled subject class:
-- Present
-- Absent
-- Cancelled
-
-Requirements:
-- Prevent accidental duplicate records for the same class occurrence.
-- Support multiple periods of the same subject on one day when configured.
-- Allow correction with clear confirmation.
-- Store record source, such as `USER_ENTERED` or a future authorized import.
-- Do not infer classroom attendance from campus location.
-
-### FR-07 — Attendance calculations
-
-For a subject:
-`attendance percentage = present classes / (present classes + absent classes) * 100`
-
-Cancelled classes are excluded from the denominator.
-
-For a target percentage `T` expressed as a decimal, present count `P`, and counted classes `N`, the minimum number of consecutive additional present classes needed is:
-
-`max(0, ceil((T * N - P) / (1 - T)))`
-
-Handle edge cases such as a target of 100%, no counted classes, and already meeting the target. Explain assumptions in the UI.
-
-### FR-08 — History
-
-Provide:
-- Calendar or date-based campus-session history.
-- Subject attendance history.
-- Filters by subject and date range.
-- Clear distinction between campus sessions and academic attendance.
-
-### FR-09 — Analytics
-
-Show:
-- Overall attendance percentage.
-- Subject-wise percentages.
-- Present, absent, and cancelled totals.
-- Monthly trends where enough data exists.
-- Classes needed to reach a configurable target, defaulting to 75%.
-
-### FR-10 — Notifications
-
-Optional notifications for:
-- Campus entry detected.
-- Campus exit detected.
-- Session needs review.
-- Tracking disabled because a required permission or system setting changed.
-
-Notifications must be configurable and must not expose unnecessary sensitive location details on the lock screen.
-
-### FR-11 — Theme
-
-Support:
-- Light
-- Dark
-- Follow system
-
-Persist the user's selection.
-
-### FR-12 — Data controls
-
-Provide options to:
-- Export records in a documented format in a future phase.
-- Delete campus history.
-- Delete subject and attendance data.
-- Disable all location monitoring.
+- **FR-01 — Home Dashboard (Implemented):** Live campus status (`On Campus` / `Off Campus` / `Unknown`), last entry/exit times, today's duration (marked `(est.)` while active), visit count, Today's Classes summary with current-class highlight and next-class countdown, overall attendance percentage, and recent activity.
+- **FR-02 — Campus Configuration (Implemented):** Set/edit campus name, manual or one-shot Fused Location coordinates, radius slider, keyless `GeofencePreviewView`, tracking on/off toggle, replace confirmation dialog, and permission/error status.
+- **FR-03 — Geofence Monitoring (Implemented):** Android Geofencing API, progressive foreground/background permissions, duplicate/out-of-order protection, `BootReceiver` reboot re-registration, visible tracking state.
+- **FR-04 — Campus Session Management (Implemented):** `CampusSessionEngine` handles transitions atomically in Room; manual edit/delete preserves original sources and sets `manuallyEdited = true`.
+- **FR-05 — Subjects & Smart Timetable (Implemented):** Subject CRUD, per-subject auto-attendance toggle, Monday–Sunday `TimetableActivity` with optional room numbers, multi-weekday creation, overlap/duplicate warnings, free periods, and back navigation.
+- **FR-06 — Attendance Records (Implemented):** `PRESENT`, `ABSENT`, `CANCELLED` with duplicate occurrence prevention, multi-period support, audit fields (`markedTimestamp`, `originalSource`, `correctionReason`), and manual correction confirmation.
+- **FR-07 — Attendance Calculations & Predictor (Implemented):**
+  - `Attendance % = Present / (Present + Absent) × 100` (`CANCELLED`, pending, missing excluded).
+  - Target `R` (configurable 1%–100%, default 75% via `AttendancePreferences`).
+  - Required consecutive classes when below target: `CEIL((R × T - P) / (1 - R))` (with IEEE-754 `- 1e-9` boundary guard).
+  - Max consecutive classes that can be missed when at/above target: `max(0, FLOOR(P / R - T))`.
+  - Dedicated `AttendancePredictorActivity` covering both individual subjects and overall attendance.
+- **FR-08 — History & Attendance Calendar (Implemented):** Filterable session history (`All`, `This Week`, `Needs Review`) plus dedicated monthly `AttendanceCalendarActivity` with subject filtering, semantic indicators (`Green` Present, `Red` Absent, `Grey` No Record, `Amber` Pending/Needs Review), detail panel, and back navigation.
+- **FR-09 — Analytics (Implemented):** Overall and subject-wise totals, highest/lowest/below-target highlights, monthly campus visit count & average duration (excluding incomplete/`UNKNOWN`), and custom `MonthlyTrendBarView`.
+- **FR-10 — Notifications (Implemented):** Per-category toggles (`Entry & Exit`, `Session Review`, `Low Attendance` with 24 h cooldown, `Attendance Reminders`, `Auto Attendance`), Android 13+ `POST_NOTIFICATIONS` permission flow, private lock-screen content.
+- **FR-11 — Refined Themes (Implemented):** Neutral-first Light (`#F7F9F7`/`#FFFFFF`/`#188348`), Dark (`#121713`/`#1D2520`/`#55B77B`), and Follow System themes persisted via `ThemePreferences`.
+- **FR-12 — Data Controls & Offline Backup/Restore (Implemented):**
+  - Versioned local JSON Backup & Restore (`BackupManager`) via Android SAF with SHA-256 checksum, 10 MB size cap, pre-restore preview, duplicate ID checks, atomic Room transaction, and explicit unencrypted-JSON notice.
+  - 7-category Settings overview separating `Student Profile`, `Appearance`, `Campus Tracking`, `Notifications`, `Backup & Restore`, `Data Management` (Clear Campus History / Clear Attendance Records), and `About CampusTrack`.
 
 ## 6. Non-functional requirements
 
 - Java only; no Kotlin application source.
-- XML layouts.
-- MVVM with clear separation of UI, domain, and data layers.
-- Room for structured local data.
-- Offline-first operation.
-- Accessible text sizes, contrast, and touch targets.
-- No secrets or API keys committed to source control.
-- Handle process death and app restarts.
-- Avoid unnecessary battery use.
-- Use current stable compatible dependencies, with versions pinned through the project's dependency management.
-- Include database migrations when schema changes after release.
+- XML layouts with ViewBinding.
+- MVVM with pure-Java domain engines.
+- Room (`version = 3`, explicit migrations, `exportSchema = true`).
+- Offline-first; no backend, Firebase, or broad storage permissions.
+- Accessible contrast, readable typography, and responsive layouts.
+- No secrets or signing keystores committed to Git (`*.jks`, `*.keystore`, `/app/release/` ignored).
 
 ## 7. Privacy and user trust
 
-- Explain location permission use before requesting it.
-- Request permissions progressively and only when needed.
-- Background location must be requested only if the chosen geofence implementation genuinely requires it, with a clear explanation.
-- Do not collect or transmit location to a server in the initial version.
-- Do not store a continuous location trail.
-- Keep tracking visibly controllable.
-- Provide a clear way to pause or disable tracking.
-- Do not treat uncertain GPS evidence as confirmed presence.
+- Explain location permission use before requesting it, progressively.
+- Do not store a continuous location trail or continuously poll GPS.
+- Keep all data strictly local (`android:allowBackup="false"`).
+- Clearly disclose that backups are unencrypted JSON files saved only where the user chooses.
+- Provide visible tracking on/off controls and separate data-clearing actions.
 
-## 8. Acceptance criteria for initial release
+## 8. Acceptance criteria status
 
-1. App launches and navigates without crashes.
-2. Light, dark, and system theme modes work.
-3. User can configure and edit a campus geofence.
-4. App handles location permission denial gracefully.
-5. Entry/exit events can create and close campus sessions without duplicates in tested scenarios.
-6. Missing or ambiguous events are marked for review.
-7. Campus sessions persist across app restarts.
-8. User can create subjects and record class attendance manually.
-9. Attendance calculations are correct and tested.
-10. Campus presence is never silently converted into subject attendance.
-11. User can disable tracking and delete local records.
-12. Real-device testing documents known geofence limitations.
-
-## 9. Future possibilities
-
-Only consider after the initial release is stable:
-- Timetable reminders.
-- CSV export/import.
-- Optional encrypted backup.
-- Authorized integration with a college system, if the institution provides an approved API.
+- [x] App builds cleanly in debug mode (`testDebugUnitTest assembleDebug` passed, **55/55 unit tests passing**).
+- [x] Release build verified at Phase 7 (`app-release-unsigned.apk`); re-run pending after Phase 8+ additions.
+- [x] Light, Dark, and Follow System themes implemented with refined neutral-first palettes.
+- [x] All domain calculations, session transitions, auto-attendance rules, timetable logic, calendar logic, backup checksums, profile validation, and attendance predictions pass unit tests.
+- [ ] Instrumented Room test (`AppDatabaseTest`) and full real-device QA (geofence entry/exit, reboot recovery, SAF backup/restore, visual audit) pending manual execution.

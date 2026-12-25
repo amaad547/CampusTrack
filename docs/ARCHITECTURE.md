@@ -1,292 +1,211 @@
 # Architecture — CampusTrack
 
-**Status:** Proposed architecture  
-**Language:** Java  
-**UI:** XML  
-**Pattern:** MVVM  
-**Persistence:** Room  
-**Location:** Google Play services Location APIs
+**Status:** Implemented (Room v3, Phases 0–8 + post-Phase-8 feature suite)  
+**Developer:** Amaad Hussain  
+**Language:** Java only (Java 11)  
+**UI:** XML layouts with ViewBinding  
+**Pattern:** MVVM with pure-Java domain engines  
+**Persistence:** Room (`version = 3`, `exportSchema = true`, no destructive migrations)  
+**Location:** Google Play services Location APIs (`21.4.0`)
 
 ## 1. Architecture principles
 
 - Keep UI code separate from business logic and persistence.
-- Keep campus presence separate from academic attendance.
+- Keep campus presence separate from academic attendance (except opt-in per-subject `AUTO_GEOFENCE` verification per `ADR-010`).
 - Treat geofence events as best-effort signals, not unquestionable proof.
 - Make local persistence the source of truth.
-- Keep the first release offline-first.
-- Request the minimum permissions needed.
-- Make components testable and replaceable.
+- Keep the application 100% offline-first (no backend, no Firebase, no cloud storage).
+- Request the minimum permissions needed, progressively and with rationale.
+- Keep domain engines free of Android framework dependencies for fast JVM unit testing.
 
 ## 2. High-level architecture
 
 ```text
-XML Views / Activities / Fragments
-              |
-         ViewModels
-              |
-       Use Cases / Domain
-              |
-          Repositories
-          /         \
-      Room DB     Android services
-                   - GeofencingClient
-                   - FusedLocationProviderClient
-                   - Notifications
+XML Views / Activities / Fragments (ViewBinding)
+                    |
+                ViewModels (LiveData)
+                    |
+         Pure-Java Domain Engines
+                    |
+        Repositories / BackupManager
+          /                      \
+      Room DB (v3)          Android services
+     + SharedPreferences    - GeofencingClient
+                            - FusedLocationProviderClient
+                            - Notifications
+                            - Storage Access Framework (SAF)
 ```
 
-The UI observes state from ViewModels. ViewModels call use cases or repositories. Repositories coordinate Room and platform services.
-
-## 3. Suggested package structure
+## 3. Actual package structure
 
 ```text
 app/src/main/java/com/campustrack/app/
 ├── CampusTrackApplication.java
 ├── MainActivity.java
 ├── data/
+│   ├── backup/
+│   │   └── BackupManager.java
 │   ├── local/
 │   │   ├── AppDatabase.java
+│   │   ├── RoomTypeConverters.java
 │   │   ├── dao/
+│   │   │   ├── CampusLocationDao.java
+│   │   │   ├── CampusSessionDao.java
+│   │   │   ├── SubjectDao.java
+│   │   │   ├── TimetableDao.java
+│   │   │   ├── SubjectAttendanceDao.java
+│   │   │   └── UserProfileDao.java
 │   │   └── entity/
-│   ├── mapper/
-│   ├── repository/
-│   └── preferences/
+│   │       ├── CampusLocationEntity.java
+│   │       ├── CampusSessionEntity.java
+│   │       ├── SubjectEntity.java
+│   │       ├── TimetableEntryEntity.java
+│   │       ├── SubjectAttendanceEntity.java
+│   │       └── UserProfileEntity.java
+│   ├── preferences/
+│   │   ├── ThemePreferences.java
+│   │   ├── GeofencePreferences.java
+│   │   ├── NotificationPreferences.java
+│   │   ├── BackupPreferences.java
+│   │   └── AttendancePreferences.java
+│   └── repository/
+│       ├── CampusRepository.java
+│       └── SubjectRepository.java
 ├── domain/
 │   ├── model/
+│   │   └── (Enums & immutable domain/UI models, e.g., EventSource, SessionStatus, AttendanceStatus)
 │   └── usecase/
+│       ├── AttendanceCalculator.java
+│       ├── LocationValidator.java
+│       ├── CampusSessionEngine.java
+│       ├── AnalyticsCalculator.java
+│       ├── AutoAttendanceEngine.java
+│       ├── ProfileValidator.java
+│       ├── SmartTimetableEngine.java
+│       ├── AttendanceCalendarEngine.java
+│       └── AttendancePredictorEngine.java
 ├── location/
 │   ├── GeofenceManager.java
 │   ├── GeofenceReceiver.java
+│   ├── BootReceiver.java
+│   ├── AutoAttendanceEvaluator.java
+│   ├── AutoAttendanceCheckReceiver.java
 │   ├── LocationValidator.java
 │   └── LocationPermissionHelper.java
 ├── notification/
-├── ui/
-│   ├── dashboard/
-│   ├── attendance/
-│   ├── subjects/
-│   ├── analytics/
-│   ├── campus/
-│   ├── settings/
-│   └── common/
-└── utils/
+│   └── CampusNotificationHelper.java
+└── ui/
+    ├── common/
+    │   ├── SplashActivity.java
+    │   └── SamplePreviewData.java
+    ├── profile/
+    │   └── ProfileSetupActivity.java
+    ├── dashboard/
+    │   ├── HomeFragment.java
+    │   └── DashboardViewModel.java
+    ├── history/
+    │   ├── HistoryFragment.java
+    │   ├── HistoryViewModel.java
+    │   └── CampusSessionAdapter.java
+    ├── subjects/
+    │   ├── SubjectsFragment.java
+    │   ├── SubjectsViewModel.java
+    │   ├── SubjectDetailActivity.java
+    │   ├── AttendanceRecordAdapter.java
+    │   └── TimetableEntryAdapter.java
+    ├── timetable/
+    │   └── TimetableActivity.java
+    ├── calendar/
+    │   └── AttendanceCalendarActivity.java
+    ├── predictor/
+    │   └── AttendancePredictorActivity.java
+    ├── analytics/
+    │   ├── AnalyticsFragment.java
+    │   ├── AnalyticsViewModel.java
+    │   └── MonthlyTrendBarView.java
+    ├── campus/
+    │   ├── CampusSetupActivity.java
+    │   └── GeofencePreviewView.java
+    └── settings/
+        ├── SettingsFragment.java
+        ├── ProfileSettingsFragment.java
+        ├── AppearanceSettingsFragment.java
+        ├── CampusTrackingSettingsFragment.java
+        ├── NotificationsSettingsFragment.java
+        ├── BackupRestoreSettingsFragment.java
+        ├── DataManagementSettingsFragment.java
+        └── AboutSettingsFragment.java
 ```
 
-This is a target structure. Create packages as each phase needs them; do not create dozens of empty classes.
+## 4. Database schema (Room v3)
 
-## 4. Main components
+Schema exports live in `app/schemas/com.campustrack.app.data.local.AppDatabase/{1,2,3}.json`. No destructive migrations are allowed.
 
-### Application and navigation
+### Entities
+- **`CampusLocationEntity`:** `id`, `name`, `latitude`, `longitude`, `radiusMeters`, `createdAt`, `updatedAt`.
+- **`CampusSessionEntity`:** `id`, `entryTimestamp`, `exitTimestamp` (nullable), `durationMillis` (nullable), `status`, `entrySource`, `exitSource`, `manuallyEdited`, `createdAt`, `updatedAt`.
+- **`SubjectEntity`:** `id`, `name`, `code` (optional), `autoAttendanceEnabled` (added in v2, default `0`), `isArchived`, `createdAt`, `updatedAt`.
+- **`TimetableEntryEntity`:** `id`, `subjectId` (FK), `dayOfWeek`, `startTime`, `endTime`, `periodLabel` / room (optional).
+- **`SubjectAttendanceEntity`:** `id`, `subjectId` (FK), `timetableEntryId` (nullable), `classDate`, `periodSlot`, `status` (`PRESENT`, `ABSENT`, `CANCELLED`), `source` (`USER_ENTERED`, `AUTO_GEOFENCE`), `markedTimestamp`, `originalSource`, `correctionReason`, `notes`, `manuallyEdited`, `createdAt`, `updatedAt`. Unique index prevents duplicate class occurrences while allowing multiple periods per day.
+- **`UserProfileEntity`:** Singleton row (`id = 1`, added in v3) storing `fullName`, `collegeName`, `courseBranch`, `currentSemester`, optional `studentId`, optional `email`.
 
-- `CampusTrackApplication`: application-level initialization only.
-- `MainActivity`: hosts top-level navigation and screen container.
-- Navigation should preserve expected back-stack behavior.
-- Avoid placing database, GPS, or attendance business logic in `MainActivity`.
+### Migrations
+- **`MIGRATION_1_2`:** Adds `subjects.auto_attendance_enabled` (default `0`) and audit columns (`marked_timestamp`, `original_source`, `correction_reason`) on `subject_attendance`.
+- **`MIGRATION_2_3`:** Creates the `user_profile` table for first-time onboarding and profile management.
 
-### Data layer
+## 5. Offline Backup & Restore (`BackupManager`)
 
-Room entities represent persisted records. DAOs contain database queries. Repositories expose app-friendly operations and hide Room/platform implementation details.
+- Uses Android Storage Access Framework (`ACTION_CREATE_DOCUMENT` / `ACTION_OPEN_DOCUMENT`) with **no** broad storage permissions.
+- Exports readable, versioned JSON (`CampusTrack_Backup_YYYY-MM-DD.json`) containing app/schema version, creation timestamp, SHA-256 checksum, student profile, subjects, timetable entries, attendance records (with audit fields), campus location, and safe user preferences.
+- **Validation & Safety:**
+  - `10 MB` `MAX_BACKUP_FILE_BYTES` cap in `readAllUtf8`.
+  - Verifies checksum, version compatibility, required fields, enum/entity parsing, and duplicate IDs across all tables in `parseAndValidateJson` *before* showing the preview.
+  - Restores inside an atomic Room transaction; never deletes existing data before validation and never triggers auto-attendance during restore.
+- Discloses clearly in the UI that backup files are **unencrypted JSON**.
 
-Suggested DAOs:
-- `CollegeLocationDao`
-- `CampusSessionDao`
-- `SubjectDao`
-- `TimetableDao`
-- `AttendanceRecordDao`
+## 6. Navigation & Settings architecture
 
-Use a Room database with explicit migrations after the first released schema. Do not use destructive migrations for real user data.
+- **`SplashActivity`:** Launches first, displays full CampusTrack logo + `"Developed by Amaad Hussain"`, checks for `UserProfileEntity` (`id = 1`), and routes to `ProfileSetupActivity` (first run) or `MainActivity` (returning user).
+- **`MainActivity`:** Hosts bottom navigation (`Home`, `History`, `Subjects`, `Analytics`, `Settings`) with fade transitions.
+- **Dedicated Activities:** `CampusSetupActivity`, `SubjectDetailActivity`, `TimetableActivity`, `AttendanceCalendarActivity`, `AttendancePredictorActivity` — each with toolbar back navigation.
+- **7-Category Settings:** `SettingsFragment` displays 7 clean category cards navigating to dedicated subpage fragments (`ProfileSettingsFragment`, `AppearanceSettingsFragment`, `CampusTrackingSettingsFragment`, `NotificationsSettingsFragment`, `BackupRestoreSettingsFragment`, `DataManagementSettingsFragment`, `AboutSettingsFragment`). Toolbar and system back buttons return cleanly to the Settings overview while keeping the Settings tab selected.
 
-### Domain layer
-
-Suggested use cases:
-- `SaveCollegeLocationUseCase`
-- `RegisterCampusGeofenceUseCase`
-- `ProcessGeofenceEventUseCase`
-- `StartCampusSessionUseCase`
-- `CloseCampusSessionUseCase`
-- `GetCampusStatusUseCase`
-- `RecordSubjectAttendanceUseCase`
-- `CalculateAttendancePercentageUseCase`
-- `CalculateClassesNeededUseCase`
-
-Keep calculation logic independent of Android framework classes so it can be unit tested.
-
-### UI layer
-
-Each feature should have:
-- XML layout(s)
-- Activity or Fragment as appropriate
-- ViewModel
-- UI state model where useful
-- Adapter for RecyclerView lists where needed
-
-Use observable state with AndroidX Lifecycle APIs, such as LiveData, if that best fits the Java implementation.
-
-## 5. Data model proposal
-
-These are conceptual fields; the agent may refine types and relationships before implementation.
-
-### CollegeLocation
-
-- `id`
-- `name`
-- `latitude`
-- `longitude`
-- `radiusMeters`
-- `createdAt`
-- `updatedAt`
-
-Normally one active campus location is needed for the first release. Design the schema so multiple locations could be supported later without building that feature now.
-
-### CampusSession
-
-- `id`
-- `entryTimestamp`
-- `exitTimestamp` (nullable)
-- `durationMillis` (nullable until closed)
-- `status`
-- `entrySource`
-- `exitSource`
-- `manuallyEdited`
-- `createdAt`
-- `updatedAt`
-
-Do not store a continuous location history. Store only the minimum event metadata needed for troubleshooting and review.
-
-### Subject
-
-- `id`
-- `name`
-- `code` (optional)
-- `isArchived`
-- `createdAt`
-- `updatedAt`
-
-### TimetableEntry
-
-- `id`
-- `subjectId`
-- `dayOfWeek`
-- `startTime`
-- `endTime`
-- `periodLabel` (optional)
-
-### AttendanceRecord
-
-- `id`
-- `subjectId`
-- `timetableEntryId` (nullable if manually entered outside timetable)
-- `classDate`
-- `status` (`PRESENT`, `ABSENT`, `CANCELLED`)
-- `source` (`USER_ENTERED`, future authorized source)
-- `notes` (optional)
-- `manuallyEdited`
-- `createdAt`
-- `updatedAt`
-
-Use a uniqueness strategy that prevents duplicate records for a class occurrence while supporting multiple periods of one subject on the same date.
-
-### App settings
-
-Store small preferences separately from relational records, using SharedPreferences or another suitable Android preference mechanism. Avoid inventing a custom DataStore implementation in Java if it adds unnecessary complexity.
-
-## 6. Geofence event flow
+## 7. Geofence & Smart Auto-Attendance flow
 
 ```text
-Android geofence transition
-          |
-   GeofenceReceiver
-          |
- Validate action and transition
-          |
- Check duplicate / active session
-          |
-   Repository transaction
-          |
-       Room DB
-          |
- Notification + updated UI state
+Android geofence transition / scheduled check
+                 |
+   GeofenceReceiver / AutoAttendanceCheckReceiver
+                 |
+  CampusSessionEngine (atomic Room transaction)
+                 |
+  AutoAttendanceEvaluator (if subject opt-in enabled)
+    1. Time within scheduled class window
+    2. Verified campus geofence presence
+    3. Never overwrites manual corrections
+                 |
+       Room DB + Notifications + LiveData UI
 ```
 
-Receiver responsibilities must remain short. Persist the event promptly and delegate heavier work safely. Do not perform long-running operations on the receiver's main thread.
+## 8. Theme architecture (Refined neutral-first palette)
 
-Use a stable PendingIntent identity and explicit intent handling. Validate that the received event is not an error and that it matches the configured geofence.
+Centralized in `values/colors.xml`, `values-night/colors.xml`, `values/themes.xml`, `values-night/themes.xml`, and `values/styles.xml` (`ThemeOverlay.CampusTrack.AlertDialog`). Supports Light, Dark, and Follow System via `ThemePreferences`.
 
-## 7. Geofence reliability rules
+| Token role | Light Mode | Dark Mode |
+|---|---|---|
+| Main background | `#F7F9F7` | `#121713` |
+| Card / surface background | `#FFFFFF` | `#1D2520` |
+| Elevated surface | — | `#242E27` |
+| Primary green accent | `#188348` | `#55B77B` |
+| Secondary green surface | `#E8F4EB` | `#263B2D` |
+| Primary text | `#202923` | `#EDF3EE` |
+| Secondary text | `#68736B` | `#A7B2A9` |
+| Divider / border | `#E5EAE6` | `#303B33` |
 
-- Android geofence transitions may be delayed.
-- Indoor GPS and network conditions can be inaccurate.
-- A transition event does not prove classroom presence.
-- A device may miss an exit event.
-- App force-stop behavior and OEM battery management may affect delivery.
-- Background permission and notification behavior varies by Android version.
+Semantic attendance indicators remain distinct in both themes: Green (`Present`), Red (`Absent`), Amber (`Pending / Needs Review`), and Neutral Grey (`No Record`).
 
-Therefore:
-- Support `UNKNOWN` campus state.
-- Support incomplete sessions.
-- Never fabricate missing transitions.
-- Provide manual correction with an audit indicator.
-- Explain that campus tracking is an estimate.
+## 9. Testing strategy
 
-## 8. Permissions
-
-Request permissions in context.
-
-Potential permissions, depending on implementation and Android version:
-- `ACCESS_COARSE_LOCATION`
-- `ACCESS_FINE_LOCATION`
-- `ACCESS_BACKGROUND_LOCATION` only when required for background geofence operation and after a separate rationale flow.
-- `POST_NOTIFICATIONS` on Android versions that require it.
-- `RECEIVE_BOOT_COMPLETED` only if implementing justified geofence re-registration after reboot.
-
-Do not assume that granting foreground location automatically grants background location. Follow the platform's current permission flow and Play policy requirements.
-
-## 9. Theme architecture
-
-Use theme resources rather than hardcoded colors.
-
-- `values/colors.xml`
-- `values/themes.xml`
-- `values-night/colors.xml`
-- `values-night/themes.xml`
-
-Support Light, Dark, and System modes. Persist the user's choice and apply it consistently across activities and dialogs.
-
-## 10. Error handling
-
-Represent important states explicitly:
-- Location permission missing.
-- Background permission missing where required.
-- Location services disabled.
-- Geofence registration failed.
-- Geofence event error.
-- No configured campus.
-- Campus state unknown.
-- Session incomplete.
-- Database operation failed.
-
-Do not silently convert errors into successful attendance states.
-
-## 11. Testing strategy
-
-Unit tests:
-- Attendance percentage calculations.
-- Classes-needed calculations.
-- Session state transitions.
-- Duplicate event handling.
-- Attendance record uniqueness.
-
-Instrumented tests:
-- Room persistence.
-- Navigation.
-- Theme switching.
-- Permission-related UI states.
-
-Real-device tests:
-- Geofence entry and exit.
-- App in foreground and background.
-- Screen off.
-- Reboot and app update behavior.
-- Location services disabled.
-- Approximate-only location.
-- Battery optimization / OEM restrictions.
-
-Document device model, Android version, permissions, test steps, and observed results.
+- **JVM Unit Tests (55/55 passing):** `AttendanceCalculatorTest`, `LocationValidatorTest`, `CampusSessionEngineTest`, `AnalyticsCalculatorTest`, `AutoAttendanceEngineTest`, `ProfileValidatorTest`, `SmartTimetableEngineTest`, `AttendanceCalendarEngineTest`, `BackupChecksumTest`, `AttendancePredictorEngineTest`, `ExampleUnitTest`.
+- **Instrumented Tests (pending device/emulator run):** `AppDatabaseTest` covering Room persistence, foreign keys, and duplicate occurrence prevention.
+- **Manual Real-Device QA (pending):** Geofence entry/exit, background location, reboot recovery, SAF backup/restore, Light/Dark visual audit, and battery optimization.
